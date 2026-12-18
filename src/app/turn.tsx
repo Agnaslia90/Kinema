@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   round: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   stripes: { flexDirection: 'row', height: 16, borderBottomWidth: border, borderBottomColor: colors.ink },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 20 },
-  itsTurn: { fontFamily: 'PermanentMarker_400Regular', fontSize: 20, color: colors.pink },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingVertical: 24, paddingHorizontal: 20 },
+  itsTurn: { fontFamily: fonts.display, fontSize: 20, color: colors.pink },
   bigAvatar: { width: 156, height: 156 },
   bigAvatarShadow: {
     position: 'absolute',
@@ -108,7 +108,14 @@ const styles = StyleSheet.create({
     borderRadius: 75,
     backgroundColor: colors.cyan,
   },
-  name: { fontFamily: 'PermanentMarker_400Regular', fontSize: 44, color: colors.ink, maxWidth: '100%' },
+  name: {
+    fontFamily: fonts.display,
+    fontSize: 46,
+    lineHeight: 52,
+    color: colors.ink,
+    maxWidth: '100%',
+    transform: [{ rotate: '-2deg' }],
+  },
   hint: { textAlign: 'center', color: colors.inkMuted, maxWidth: 260 },
   speak: {
     flexDirection: 'row',

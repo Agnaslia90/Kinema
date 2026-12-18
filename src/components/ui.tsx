@@ -91,14 +91,15 @@ export function Avatar({
   name,
   color,
   size = 40,
-  selected = false,
+  selected,
 }: {
   name: string;
   color: string;
   size?: number;
+  /** Pass a boolean to reserve room for the selection ring (ink, then light). */
   selected?: boolean;
 }) {
-  return (
+  const face = (
     <View
       style={[
         styles.avatar,
@@ -109,7 +110,6 @@ export function Avatar({
           backgroundColor: color,
           borderWidth: size >= 100 ? 4 : border,
         },
-        selected && styles.avatarSelected,
       ]}>
       <Text
         style={{
@@ -120,6 +120,18 @@ export function Avatar({
         }}>
         {name.trim().charAt(0).toUpperCase()}
       </Text>
+    </View>
+  );
+  if (selected === undefined) return face;
+  const ring = size + 14;
+  return (
+    <View
+      style={[
+        styles.ring,
+        { width: ring, height: ring, borderRadius: ring / 2 },
+        selected && { borderColor: colors.text, backgroundColor: colors.ink },
+      ]}>
+      {face}
     </View>
   );
 }
@@ -144,7 +156,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden' },
   safe: { flex: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
   button: {
-    minHeight: 56,
+    minHeight: 60,
     borderWidth: border,
     borderColor: colors.ink,
     borderRadius: radius.md,
@@ -161,7 +173,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   avatar: { alignItems: 'center', justifyContent: 'center', borderColor: colors.ink },
-  avatarSelected: { borderColor: colors.text, transform: [{ scale: 1.12 }] },
+  ring: { alignItems: 'center', justifyContent: 'center', borderWidth: border, borderColor: 'transparent' },
   title: {
     fontFamily: fonts.display,
     fontSize: 30,

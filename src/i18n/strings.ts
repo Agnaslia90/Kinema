@@ -55,9 +55,9 @@ const es = {
   'rank.awards': 'Premios de la noche',
   'rank.streak': 'Racha imparable',
   'rank.streakDetail': '{count} seguidas',
-  'rank.fastest': 'La más rápida',
+  'rank.fastest': 'Reflejos de rayo',
   'rank.fastestDetail': 'En {seconds} {seconds|segundo|segundos}',
-  'rank.passes': 'Rey del pase',
+  'rank.passes': 'Coleccionista de pases',
   'rank.passesDetail': '{count} {count|pasada|pasadas}',
   'rank.newGame': 'Nueva partida',
   'rank.rematch': 'Revancha',
@@ -66,6 +66,12 @@ const es = {
   'deck.horror': 'Terror',
   'deck.animation': 'Animación',
   'deck.spanish': 'Cine español',
+  'deck.classicsShort': 'Clásicos',
+  'deck.lockedLabel': 'Baraja bloqueada',
+  'difficulty.easy': 'Fácil',
+  'difficulty.medium': 'Media',
+  'difficulty.hard': 'Difícil',
+  'end.scores': 'Marcador',
 };
 
 type Key = keyof typeof es;
@@ -125,9 +131,9 @@ const en: Record<Key, string> = {
   'rank.awards': "Tonight's awards",
   'rank.streak': 'Unstoppable streak',
   'rank.streakDetail': '{count} in a row',
-  'rank.fastest': 'Fastest guess',
+  'rank.fastest': 'Lightning reflexes',
   'rank.fastestDetail': 'In {seconds} {seconds|second|seconds}',
-  'rank.passes': 'King of the pass',
+  'rank.passes': 'Pass collector',
   'rank.passesDetail': '{count} passed',
   'rank.newGame': 'New game',
   'rank.rematch': 'Rematch',
@@ -136,6 +142,12 @@ const en: Record<Key, string> = {
   'deck.horror': 'Horror',
   'deck.animation': 'Animation',
   'deck.spanish': 'Spanish cinema',
+  'deck.classicsShort': 'Classics',
+  'deck.lockedLabel': 'Locked deck',
+  'difficulty.easy': 'Easy',
+  'difficulty.medium': 'Medium',
+  'difficulty.hard': 'Hard',
+  'end.scores': 'Scores',
 };
 
 export const strings: Record<Lang, Record<Key, string>> = { es, en };
