@@ -99,6 +99,12 @@ export function drawCard(state: GameState, now: number, rng: Rng = Math.random):
   return { ...state, deck: rest, currentCardId: next ?? null, cardShownAt: now };
 }
 
+/** A pause doesn't count towards how long the current card took. */
+export function resumeAfterPause(state: GameState, pausedMs: number): GameState {
+  if (!state.currentCardId) return state;
+  return { ...state, cardShownAt: state.cardShownAt + Math.max(0, pausedMs) };
+}
+
 function answer(
   state: GameState,
   result: TurnEvent['result'],

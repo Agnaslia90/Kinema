@@ -14,6 +14,7 @@ import {
   markPass,
   podium,
   ranking,
+  resumeAfterPause,
   scores,
   totalTurns,
   upcomingDescriberIds,
@@ -84,6 +85,13 @@ test('a pass scores nothing and the card on screen at the end goes back to the d
   g = endTurn(g);
   assert.deepEqual(scores(g), { a: 0, b: 0, c: 0 });
   assert.equal(g.deck[g.deck.length - 1], onScreen);
+});
+
+test('time spent paused does not count for the card on screen', () => {
+  let g = drawCard(newGame(), 1000, noShuffle);
+  g = resumeAfterPause(g, 30000);
+  g = markCorrect(g, 'b', 33000);
+  assert.equal(g.events[0].ms, 2000);
 });
 
 test('deck refills from used cards when it runs out', () => {

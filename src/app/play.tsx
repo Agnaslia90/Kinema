@@ -1,15 +1,15 @@
 import * as Haptics from 'expo-haptics';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Card, Screen, Shadowed, Title } from '@/components/ui';
+import { Avatar, Body, Button, Card, Screen, Shadowed, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
 import { autoGuesserId, currentDescriberId, turnEvents } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts, radius } from '@/theme';
+import { border, colors, fonts } from '@/theme';
 
 const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
 const RING = 2 * Math.PI * 26;
@@ -23,13 +23,18 @@ export default function PlayScreen() {
   const [guesserId, setGuesserId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [left, setLeft] = useState(game?.settings.turnSeconds ?? 60);
+  const [paused, setPaused] = useState(false);
   const ended = useRef(false);
+  // Time already played before the current run, and when the current run began.
+  const clock = useRef({ played: 0, runningSince: null as number | null, pausedAt: 0 });
 
   useEffect(() => {
     const total = useStore.getState().game?.settings.turnSeconds ?? 60;
-    const startedAt = Date.now();
+    clock.current.runningSince = Date.now();
     const id = setInterval(() => {
-      const remaining = Math.max(0, total - Math.floor((Date.now() - startedAt) / 1000));
+      const { played, runningSince } = clock.current;
+      const elapsed = played + (runningSince === null ? 0 : Date.now() - runningSince);
+      const remaining = Math.max(0, total - Math.floor(elapsed / 1000));
       setLeft(remaining);
       if (remaining === 0 && !ended.current) {
         ended.current = true;
@@ -71,7 +76,26 @@ export default function PlayScreen() {
     pass();
     setGuesserId(null);
   };
+  const pause = () => {
+    const c = clock.current;
+    if (c.runningSince !== null) c.played += Date.now() - c.runningSince;
+    c.runningSince = null;
+    c.pausedAt = Date.now();
+    setPaused(true);
+  };
+  const resume = () => {
+    const now = Date.now();
+    useStore.getState().resume(now - clock.current.pausedAt);
+    clock.current.runningSince = now;
+    setPaused(false);
+  };
+  const leave = () => {
+    ended.current = true;
+    router.dismissTo('/');
+    useStore.getState().clearGame();
+  };
   const endNow = () => {
+    setPaused(false);
     if (ended.current) return;
     ended.current = true;
     finishTurn();
@@ -90,6 +114,16 @@ export default function PlayScreen() {
             <Body style={{ fontSize: 13 }}>{t('play.tally', { correct: nCorrect, passed: nPassed })}</Body>
           </View>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('play.pause')}
+          onPress={pause}
+          hitSlop={6}
+          style={styles.pauseButton}>
+          <Svg width={18} height={18} viewBox="0 0 24 24">
+            <Path d="M8 5v14M16 5v14" stroke={colors.ink} strokeWidth={3.2} strokeLinecap="round" />
+          </Svg>
+        </Pressable>
         <Shadowed offset={3} borderRadius={36}>
         <Pressable
           accessibilityRole="button"
@@ -174,31 +208,32 @@ export default function PlayScreen() {
         <Button label={t('play.correct')} onPress={onCorrect} style={{ flex: 1 }} />
       </View>
 
-      <Modal visible={picking} transparent animationType="fade" onRequestClose={() => setPicking(false)}>
-        <View style={styles.backdrop}>
-          <Shadowed offset={6} borderRadius={radius.lg} style={{ alignSelf: 'stretch' }}>
-            <View style={styles.sheet}>
-              <Title style={styles.sheetTitle}>{t('play.pickGuesser')}</Title>
-              <View style={styles.sheetGrid} accessibilityRole="radiogroup">
-                {guessers.map((p) => (
-                  <Pressable
-                    key={p.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={p.name}
-                    onPress={() => score(p.id)}
-                    style={styles.sheetOption}>
-                    <Avatar name={p.name} color={p.color} size={64} />
-                    <Text style={styles.sheetName} numberOfLines={1}>
-                      {p.name}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-              <Button label={t('play.cancel')} variant="secondary" onPress={() => setPicking(false)} />
-            </View>
-          </Shadowed>
+      <Sheet visible={picking} onClose={() => setPicking(false)}>
+        <Title style={styles.sheetTitle}>{t('play.pickGuesser')}</Title>
+        <View style={styles.sheetGrid} accessibilityRole="radiogroup">
+          {guessers.map((p) => (
+            <Pressable
+              key={p.id}
+              accessibilityRole="button"
+              accessibilityLabel={p.name}
+              onPress={() => score(p.id)}
+              style={styles.sheetOption}>
+              <Avatar name={p.name} color={p.color} size={64} />
+              <Text style={styles.sheetName} numberOfLines={1}>
+                {p.name}
+              </Text>
+            </Pressable>
+          ))}
         </View>
-      </Modal>
+        <Button label={t('play.cancel')} variant="secondary" onPress={() => setPicking(false)} />
+      </Sheet>
+
+      <Sheet visible={paused} onClose={resume}>
+        <Title style={styles.sheetTitle}>{t('play.pause')}</Title>
+        <Button label={t('play.resume')} onPress={resume} />
+        <Button label={t('play.end')} variant="secondary" onPress={endNow} />
+        <Button label={t('play.leave')} variant="secondary" onPress={leave} />
+      </Sheet>
     </Screen>
   );
 }
@@ -260,19 +295,15 @@ const styles = StyleSheet.create({
   whoLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.text, marginBottom: 10 },
   guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 12, marginLeft: -7 },
   actions: { flexDirection: 'row', gap: 14 },
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
-    backgroundColor: 'rgba(18, 14, 42, 0.85)',
-  },
-  sheet: {
+  pauseButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.card,
     borderWidth: border,
     borderColor: colors.ink,
-    borderRadius: radius.lg,
-    padding: 22,
-    gap: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sheetTitle: { color: colors.ink, fontSize: 26, textAlign: 'center' },
   sheetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
