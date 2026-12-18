@@ -2,16 +2,17 @@ import { Redirect, router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Button, Screen, Shadowed, Title } from '@/components/ui';
-import { awards, ranking, type RankingRow } from '@/game/logic';
+import { awards, podium, ranking } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts, radius } from '@/theme';
 
-const PODIUM = [
-  { place: 2, height: 100, bar: colors.card, text: colors.ink },
-  { place: 1, height: 136, bar: colors.yellow, text: colors.ink },
-  { place: 3, height: 72, bar: colors.pink, text: colors.text },
-];
+// Step looks by place: tied players share a step.
+const STEPS = {
+  1: { height: 136, bar: colors.yellow, text: colors.ink },
+  2: { height: 100, bar: colors.card, text: colors.ink },
+  3: { height: 72, bar: colors.pink, text: colors.text },
+} as const;
 
 export default function RankingScreen() {
   const { t } = useT();
@@ -23,8 +24,7 @@ export default function RankingScreen() {
   const rows = ranking(game);
   const a = awards(game);
   const nameOf = (id: string) => game.players.find((p) => p.id === id)?.name ?? '';
-  // Podium slots by position (1st, 2nd, 3rd); ties keep their shared place number.
-  const top: (RankingRow | undefined)[] = [rows[1], rows[0], rows[2]];
+  const top = podium(rows);
   const rest = rows.slice(3);
 
   const awardCards = [
@@ -49,15 +49,15 @@ export default function RankingScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingVertical: 16 }}>
         <View style={styles.podium}>
-          {top.map((row, i) =>
-            row ? (
-              <View key={row.player.id} style={styles.podiumCol}>
-                <Avatar name={row.player.name} color={row.player.color} size={i === 1 ? 62 : 50} />
-                <Text style={styles.podiumName} numberOfLines={1}>{row.player.name}</Text>
-                <Text style={styles.points}>{t('rank.points', { points: row.points })}</Text>
+          {top.map((col, i) =>
+            col ? (
+              <View key={col.row.player.id} style={styles.podiumCol}>
+                <Avatar name={col.row.player.name} color={col.row.player.color} size={col.step === 1 ? 64 : 52} />
+                <Text style={styles.podiumName} numberOfLines={1}>{col.row.player.name}</Text>
+                <Text style={styles.points}>{t('rank.points', { points: col.row.points })}</Text>
                 <Shadowed offset={4} borderRadius={12} style={{ alignSelf: 'stretch' }}>
-                  <View style={[styles.bar, { height: PODIUM[i].height, backgroundColor: PODIUM[i].bar }]}>
-                    <Text style={[styles.barText, { color: PODIUM[i].text }]}>{row.place}</Text>
+                  <View style={[styles.bar, { height: STEPS[col.step].height, backgroundColor: STEPS[col.step].bar }]}>
+                    <Text style={[styles.barText, { color: STEPS[col.step].text }]}>{col.row.place}</Text>
                   </View>
                 </Shadowed>
               </View>

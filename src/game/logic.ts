@@ -164,6 +164,18 @@ export function ranking(state: GameState): RankingRow[] {
   return rows;
 }
 
+export type PodiumColumn = { row: RankingRow; step: 1 | 2 | 3 };
+
+/**
+ * The podium, left to right: second, first, third. Each column's step
+ * follows the player's place, so tied players stand at the same height.
+ */
+export function podium(rows: RankingRow[]): (PodiumColumn | undefined)[] {
+  return [rows[1], rows[0], rows[2]].map((row) =>
+    row ? { row, step: Math.min(row.place, 3) as 1 | 2 | 3 } : undefined,
+  );
+}
+
 export type Awards = {
   streak?: { playerId: string; count: number };
   fastest?: { playerId: string; ms: number };
