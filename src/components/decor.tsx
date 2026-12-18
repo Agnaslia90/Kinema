@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 
@@ -6,6 +7,10 @@ import { colors } from '@/theme';
 /** The 90s shapes around the edges of every screen. Purely decorative. */
 export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
   const flip = variant === 'b';
+  // Pattern ids must be unique: on web, stacked screens share one document.
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const stripes = `stripes-${uid}`;
+  const checks = `checks-${uid}`;
   return (
     <View
       style={StyleSheet.absoluteFill}
@@ -19,15 +24,15 @@ export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
         viewBox="0 0 70 62"
         style={[styles.abs, flip ? { top: -16, right: -22 } : { top: -16, left: -22 }, { transform: [{ rotate: '-14deg' }] }]}>
         <Defs>
-          <Pattern id="stripes" width={11} height={11} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <Pattern id={stripes} width={11} height={11} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <Rect width={6} height={11} fill={colors.pink} />
           </Pattern>
         </Defs>
-        <Path d="M35 2 L68 60 L2 60 Z" fill="url(#stripes)" />
+        <Path d="M35 2 L68 60 L2 60 Z" fill={`url(#${stripes})`} />
       </Svg>
 
       {/* squiggle */}
-      <Svg width={90} height={26} viewBox="0 0 90 26" style={[styles.abs, flip ? { top: 70, left: -14 } : { top: 40, right: -10 }]}>
+      <Svg width={90} height={26} viewBox="0 0 90 26" style={[styles.abs, flip ? { top: 70, left: -14 } : { top: 100, right: -14 }]}>
         <Path
           d="M3 13c9-11 13-11 21 0s12 11 21 0 13-11 21 0 12 11 21 0"
           fill="none"
@@ -40,12 +45,12 @@ export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
       {/* checkered circle */}
       <Svg width={72} height={72} viewBox="0 0 72 72" style={[styles.abs, flip ? { top: 260, left: -36 } : { top: 240, right: -36 }]}>
         <Defs>
-          <Pattern id="checks" width={14} height={14} patternUnits="userSpaceOnUse">
+          <Pattern id={checks} width={14} height={14} patternUnits="userSpaceOnUse">
             <Rect width={7} height={7} fill={colors.yellow} />
             <Rect x={7} y={7} width={7} height={7} fill={colors.yellow} />
           </Pattern>
         </Defs>
-        <Circle cx={36} cy={36} r={33} fill="url(#checks)" stroke={colors.text} strokeWidth={3} />
+        <Circle cx={36} cy={36} r={33} fill={`url(#${checks})`} stroke={colors.text} strokeWidth={3} />
       </Svg>
 
       {/* dots */}
@@ -59,7 +64,7 @@ export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
       </Svg>
 
       {/* small triangle */}
-      <Svg width={40} height={36} viewBox="0 0 40 36" style={[styles.abs, flip ? { bottom: 120, right: 12 } : { top: 120, right: 30 }, { transform: [{ rotate: '14deg' }] }]}>
+      <Svg width={40} height={36} viewBox="0 0 40 36" style={[styles.abs, flip ? { bottom: 120, right: 12 } : { top: 150, right: 30 }, { transform: [{ rotate: '14deg' }] }]}>
         <Path d="M20 3l17 30H3z" fill={colors.yellow} stroke={colors.ink} strokeWidth={3} strokeLinejoin="round" />
       </Svg>
     </View>
