@@ -1,0 +1,65 @@
+import { Redirect, router } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { Avatar, Button, Card, Screen, Title } from '@/components/ui';
+import { cardsById } from '@/data/classics';
+import { turnEvents } from '@/game/logic';
+import { useT } from '@/i18n';
+import { useStore } from '@/store';
+import { colors, fonts } from '@/theme';
+
+export default function TurnEndScreen() {
+  const { t, lang } = useT();
+  const game = useStore((s) => s.game);
+  if (!game || game.turn === 0) return <Redirect href="/" />;
+
+  const lastTurn = game.turn - 1;
+  const events = turnEvents(game, lastTurn);
+  const describer = game.players.find((p) => p.id === events[0]?.describerId)
+    ?? game.players.find((p) => p.id === game.order[lastTurn % game.order.length])!;
+  const guessed = events.filter((e) => e.result === 'correct');
+  const passed = events.filter((e) => e.result === 'pass');
+  const nameOf = (id?: string) => game.players.find((p) => p.id === id)?.name ?? '';
+
+  const next = () => router.replace(game.finished ? '/ranking' : '/turn');
+
+  return (
+    <Screen decor="b">
+      <Title style={{ textAlign: 'center', fontSize: 40, marginTop: 8 }}>{t('end.timeUp')}</Title>
+      <View style={styles.who}>
+        <Avatar name={describer.name} color={describer.color} size={56} />
+        <Text style={styles.summary}>{t('end.summary', { name: describer.name, count: guessed.length })}</Text>
+      </View>
+
+      <Card style={{ flex: 1, marginBottom: 16 }}>
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 8 }}>
+          <Text style={styles.section}>{t('end.guessed')}</Text>
+          {guessed.length === 0 && <Text style={styles.item}>{t('end.none')}</Text>}
+          {guessed.map((e, i) => (
+            <Text key={`${e.cardId}-${i}`} style={styles.item}>
+              ✓ {cardsById[e.cardId].title[lang]}
+              <Text style={styles.by}>  ·  {nameOf(e.guesserId)}</Text>
+            </Text>
+          ))}
+          <Text style={[styles.section, { marginTop: 12 }]}>{t('end.passed')}</Text>
+          {passed.length === 0 && <Text style={styles.item}>{t('end.none')}</Text>}
+          {passed.map((e, i) => (
+            <Text key={`${e.cardId}-${i}`} style={[styles.item, { color: colors.inkMuted }]}>
+              × {cardsById[e.cardId].title[lang]}
+            </Text>
+          ))}
+        </ScrollView>
+      </Card>
+
+      <Button label={game.finished ? t('end.results') : t('end.next')} onPress={next} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  who: { alignItems: 'center', gap: 10, marginVertical: 18 },
+  summary: { fontFamily: fonts.bold, fontSize: 18, color: colors.text, textAlign: 'center' },
+  section: { fontFamily: fonts.display, fontSize: 18, color: colors.pink },
+  item: { fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
+  by: { fontFamily: fonts.body, fontSize: 14, color: colors.inkMuted },
+});

@@ -1,0 +1,114 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  awards,
+  createGame,
+  currentDescriberId,
+  currentRound,
+  drawCard,
+  endTurn,
+  markCorrect,
+  markPass,
+  ranking,
+  scores,
+  totalTurns,
+  upcomingDescriberIds,
+  type Player,
+} from './logic.ts';
+
+const players: Player[] = [
+  { id: 'a', name: 'Laura', color: '#3EE6E0' },
+  { id: 'b', name: 'Marcos', color: '#FFD23F' },
+  { id: 'c', name: 'Nerea', color: '#A78BF0' },
+];
+const noShuffle = () => 0.999999; // Fisher-Yates with this keeps the original order
+
+function newGame() {
+  return createGame(players, { rounds: 2, turnSeconds: 60 }, ['c1', 'c2', 'c3', 'c4'], noShuffle);
+}
+
+test('needs at least two players', () => {
+  assert.throws(() => createGame([players[0]], { rounds: 1, turnSeconds: 60 }, ['c1']));
+});
+
+test('turn order cycles through players for each round', () => {
+  let g = newGame();
+  assert.equal(totalTurns(g), 6);
+  const seen: string[] = [];
+  while (!g.finished) {
+    seen.push(currentDescriberId(g));
+    g = endTurn(g);
+  }
+  assert.deepEqual(seen, ['a', 'b', 'c', 'a', 'b', 'c']);
+});
+
+test('round number and upcoming players', () => {
+  let g = newGame();
+  assert.equal(currentRound(g), 1);
+  assert.deepEqual(upcomingDescriberIds(g, 3), ['b', 'c', 'a']);
+  g = endTurn(endTurn(endTurn(g)));
+  assert.equal(currentRound(g), 2);
+  assert.deepEqual(upcomingDescriberIds(g, 5), ['b', 'c']);
+});
+
+test('describer and guesser both score on a correct card', () => {
+  let g = drawCard(newGame(), 1000, noShuffle);
+  g = markCorrect(g, 'b', 3000);
+  assert.deepEqual(scores(g), { a: 1, b: 1, c: 0 });
+  assert.equal(g.events[0].ms, 2000);
+});
+
+test('the describer cannot be the guesser', () => {
+  let g = drawCard(newGame(), 0, noShuffle);
+  g = markCorrect(g, 'a', 10);
+  assert.equal(g.events.length, 0);
+});
+
+test('a pass scores nothing and the card on screen at the end goes back to the deck', () => {
+  let g = drawCard(newGame(), 0, noShuffle);
+  g = markPass(g, 100);
+  g = drawCard(g, 100, noShuffle);
+  const onScreen = g.currentCardId;
+  g = endTurn(g);
+  assert.deepEqual(scores(g), { a: 0, b: 0, c: 0 });
+  assert.equal(g.deck[g.deck.length - 1], onScreen);
+});
+
+test('deck refills from used cards when it runs out', () => {
+  let g = createGame(players, { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  g = markPass(drawCard(g, 0, noShuffle), 5);
+  g = drawCard(g, 5, noShuffle);
+  assert.equal(g.currentCardId, 'c1');
+});
+
+test('ranking shares places on ties', () => {
+  let g = drawCard(newGame(), 0, noShuffle);
+  g = markCorrect(g, 'b', 10); // a:1 b:1
+  const r = ranking(g);
+  assert.deepEqual(r.map((row) => [row.player.id, row.points, row.place]), [
+    ['a', 1, 1],
+    ['b', 1, 1],
+    ['c', 0, 3],
+  ]);
+});
+
+test('awards: streak, fastest guess and most passes', () => {
+  let g = newGame();
+  g = markCorrect(drawCard(g, 0, noShuffle), 'b', 4000);
+  g = markCorrect(drawCard(g, 4000, noShuffle), 'c', 5000);
+  g = markCorrect(drawCard(g, 5000, noShuffle), 'b', 9000);
+  g = endTurn(g);
+  g = markPass(drawCard(g, 0, noShuffle), 10);
+  g = markPass(drawCard(g, 10, noShuffle), 20);
+  const a = awards(g);
+  assert.deepEqual(a.streak, { playerId: 'a', count: 3 });
+  assert.deepEqual(a.fastest, { playerId: 'c', ms: 1000 });
+  assert.deepEqual(a.passes, { playerId: 'b', count: 2 });
+});
+
+test('format fills names and picks singular or plural', async () => {
+  const { format } = await import('../i18n/strings.ts');
+  assert.equal(format('{name}: {n} {n|punto|puntos}', { name: 'Ana', n: 1 }), 'Ana: 1 punto');
+  assert.equal(format('{n} {n|punto|puntos}', { n: 3 }), '3 puntos');
+  assert.equal(format('{n} {n|punto|puntos}', { n: 0 }), '0 puntos');
+});

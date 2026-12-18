@@ -1,0 +1,216 @@
+import * as Haptics from 'expo-haptics';
+import { Redirect, router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import { Avatar, Body, Button, Card, Screen } from '@/components/ui';
+import { cardsById } from '@/data/classics';
+import { currentDescriberId, turnEvents } from '@/game/logic';
+import { useT } from '@/i18n';
+import { useStore } from '@/store';
+import { border, colors, fonts } from '@/theme';
+
+const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
+const RING = 2 * Math.PI * 26;
+
+export default function PlayScreen() {
+  const { t, lang } = useT();
+  const game = useStore((s) => s.game);
+  const correct = useStore((s) => s.correct);
+  const pass = useStore((s) => s.pass);
+  const finishTurn = useStore((s) => s.finishTurn);
+  const [guesserId, setGuesserId] = useState<string | null>(null);
+  const [left, setLeft] = useState(game?.settings.turnSeconds ?? 60);
+  const ended = useRef(false);
+
+  useEffect(() => {
+    const total = useStore.getState().game?.settings.turnSeconds ?? 60;
+    const startedAt = Date.now();
+    const id = setInterval(() => {
+      const remaining = Math.max(0, total - Math.floor((Date.now() - startedAt) / 1000));
+      setLeft(remaining);
+      if (remaining === 0 && !ended.current) {
+        ended.current = true;
+        clearInterval(id);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        useStore.getState().finishTurn();
+        router.replace('/turn-end');
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, []);
+
+  if (!game || !game.currentCardId) return <Redirect href="/" />;
+
+  const card = cardsById[game.currentCardId];
+  const describer = game.players.find((p) => p.id === currentDescriberId(game))!;
+  const guessers = game.players.filter((p) => p.id !== describer.id);
+  const events = turnEvents(game, game.turn);
+  const nCorrect = events.filter((e) => e.result === 'correct').length;
+  const nPassed = events.length - nCorrect;
+  const total = game.settings.turnSeconds;
+
+  const onCorrect = () => {
+    if (!guesserId) return;
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    correct(guesserId);
+    setGuesserId(null);
+  };
+  const onPass = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    pass();
+    setGuesserId(null);
+  };
+  const endNow = () => {
+    if (ended.current) return;
+    ended.current = true;
+    finishTurn();
+    router.replace('/turn-end');
+  };
+
+  return (
+    <Screen>
+      <View style={styles.top}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+          <Avatar name={describer.name} color={describer.color} size={38} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.describer} numberOfLines={1}>
+              {t('play.describes', { name: describer.name })}
+            </Text>
+            <Body style={{ fontSize: 13 }}>{t('play.tally', { correct: nCorrect, passed: nPassed })}</Body>
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('play.secondsLeft', { seconds: left })}. ${t('play.end')}`}
+          onLongPress={endNow}
+          style={styles.timer}>
+          <Svg width={66} height={66} viewBox="0 0 66 66" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+            <Circle cx={33} cy={33} r={26} stroke={colors.cardSoft} strokeWidth={7} fill="none" />
+            <Circle
+              cx={33}
+              cy={33}
+              r={26}
+              stroke={left <= 10 ? colors.pink : colors.cyan}
+              strokeWidth={7}
+              fill="none"
+              strokeDasharray={`${RING}`}
+              strokeDashoffset={RING * (1 - left / total)}
+            />
+          </Svg>
+          <Text style={styles.timerText}>{left}</Text>
+        </Pressable>
+      </View>
+
+      <Card style={{ flex: 1, marginVertical: 16 }}>
+        <View style={styles.cardBody}>
+          <View style={styles.cardTop}>
+            <View style={styles.tag}>
+              <Text style={styles.tagText}>{t('play.movie')}</Text>
+            </View>
+            <Text style={styles.year}>{card.year}</Text>
+          </View>
+          <Text style={styles.movie} adjustsFontSizeToFit numberOfLines={3}>
+            {card.title[lang]}
+          </Text>
+          <Svg width="100%" height={12} viewBox="0 0 300 12" preserveAspectRatio="none">
+            <Path
+              d={`M0 10${Array.from({ length: 15 }, () => ' l10 -8 l10 8').join('')}`}
+              stroke={colors.cyan}
+              strokeWidth={3}
+              fill="none"
+              strokeLinejoin="round"
+            />
+          </Svg>
+          <Text style={styles.forbiddenLabel}>{t('play.forbidden')}</Text>
+          <View style={styles.words}>
+            {card.forbidden[lang].map((w, i) => (
+              <View key={w} style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
+                <Text style={[styles.wordText, WORD_COLORS[i] === colors.pink && { color: colors.text }]}>{w}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={{ flex: 1 }} />
+          <View style={styles.rule}>
+            <Text style={styles.ruleText}>{t('play.rule')}</Text>
+          </View>
+        </View>
+      </Card>
+
+      <Text style={styles.whoLabel}>{t('play.whoGuessed')}</Text>
+      <View style={styles.guessers} accessibilityRole="radiogroup">
+        {guessers.map((p) => (
+          <Pressable
+            key={p.id}
+            accessibilityRole="radio"
+            accessibilityLabel={p.name}
+            accessibilityState={{ selected: guesserId === p.id }}
+            onPress={() => setGuesserId(guesserId === p.id ? null : p.id)}
+            hitSlop={4}>
+            <Avatar name={p.name} color={p.color} size={48} selected={guesserId === p.id} />
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={styles.actions}>
+        <Button label={t('play.pass')} variant="secondary" onPress={onPass} style={{ flex: 1 }} />
+        <Button label={t('play.correct')} onPress={onCorrect} disabled={!guesserId} style={{ flex: 1 }} />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  describer: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  timer: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.card,
+    borderWidth: border,
+    borderColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timerText: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink },
+  cardBody: { flex: 1, padding: 22, gap: 14 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tag: {
+    backgroundColor: colors.lilac,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  tagText: { fontFamily: fonts.display, fontSize: 13, color: colors.ink },
+  year: { fontFamily: fonts.bold, fontSize: 15, color: colors.inkMuted },
+  movie: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: colors.ink },
+  forbiddenLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
+  words: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  word: {
+    width: '47%',
+    flexGrow: 1,
+    borderWidth: border,
+    borderColor: colors.ink,
+    borderRadius: 12,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  wordText: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
+  rule: {
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.ink,
+    borderRadius: 12,
+    backgroundColor: colors.cardSoft,
+    padding: 10,
+  },
+  ruleText: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
+  whoLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.text, marginBottom: 10 },
+  guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
+  actions: { flexDirection: 'row', gap: 14 },
+});
+
