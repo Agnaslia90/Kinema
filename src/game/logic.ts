@@ -63,6 +63,11 @@ export function createGame(
   };
 }
 
+/** Leaving now would lose the game: it has started and is not over. */
+export function isInProgress(state: GameState | null): state is GameState {
+  return state !== null && !state.finished;
+}
+
 export function totalTurns(state: GameState): number {
   return state.order.length * state.settings.rounds;
 }

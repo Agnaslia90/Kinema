@@ -39,7 +39,7 @@ export default function TurnScreen() {
   };
 
   return (
-    <Screen decor="b">
+    <Screen decor="b" nav={null}>
       <View style={styles.top}>
         <Text style={styles.round}>
           {t('turn.round', { round: currentRound(game), rounds: game.settings.rounds })}

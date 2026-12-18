@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -14,16 +15,48 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { avatarTextColor, border, colors, fonts, radius } from '@/theme';
 import { Decor } from './decor';
+import { NavBar, type NavTab } from './navbar';
 
 /** Full-screen page: dark background, 90s shapes behind, safe-area padding. */
-export function Screen({ children, decor = 'a' }: { children: ReactNode; decor?: 'a' | 'b' }) {
+export function Screen({
+  children,
+  decor = 'a',
+  nav,
+}: {
+  children: ReactNode;
+  decor?: 'a' | 'b';
+  /** Shows the bottom bar; `null` shows it with no tab highlighted. */
+  nav?: NavTab | null;
+}) {
   return (
     <View style={styles.screen}>
       <Decor variant={decor} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         {children}
+        {nav !== undefined && <NavBar active={nav} />}
       </SafeAreaView>
     </View>
+  );
+}
+
+/** A centred card over a dimmed screen. */
+export function Sheet({
+  visible,
+  onClose,
+  children,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <Shadowed offset={6} borderRadius={radius.lg} style={{ alignSelf: 'stretch' }}>
+          <View style={styles.sheet}>{children}</View>
+        </Shadowed>
+      </View>
+    </Modal>
   );
 }
 
@@ -190,4 +223,18 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   chipText: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
+  backdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+    backgroundColor: 'rgba(18, 14, 42, 0.85)',
+  },
+  sheet: {
+    backgroundColor: colors.card,
+    borderWidth: border,
+    borderColor: colors.ink,
+    borderRadius: radius.lg,
+    padding: 22,
+    gap: 16,
+  },
 });

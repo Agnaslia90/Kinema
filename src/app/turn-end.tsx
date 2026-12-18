@@ -24,7 +24,7 @@ export default function TurnEndScreen() {
   const next = () => router.replace(game.finished ? '/ranking' : '/turn');
 
   return (
-    <Screen decor="b">
+    <Screen decor="b" nav={null}>
       <Title style={{ textAlign: 'center', fontSize: 40, marginTop: 8 }}>{t('end.timeUp')}</Title>
       <View style={styles.who}>
         <Avatar name={describer.name} color={describer.color} size={56} />
