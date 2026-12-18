@@ -33,6 +33,8 @@ type Store = {
   settings: Settings;
   deckId: string;
   game: GameState | null;
+  /** The last finished game, shown in the ranking tab when no game is on. */
+  lastGame: GameState | null;
 
   setLang: (lang: Lang) => void;
   addPlayer: (name: string) => void;
@@ -57,6 +59,7 @@ export const useStore = create<Store>()(
       settings: { rounds: 3, turnSeconds: 60 },
       deckId: 'classics',
       game: null,
+      lastGame: null,
 
       setLang: (lang) => set({ lang }),
       addPlayer: (name) => {
@@ -99,7 +102,9 @@ export const useStore = create<Store>()(
       },
       finishTurn: () => {
         const game = get().game;
-        if (game) set({ game: endTurn(game) });
+        if (!game) return;
+        const next = endTurn(game);
+        set(next.finished ? { game: next, lastGame: next } : { game: next });
       },
       clearGame: () => set({ game: null }),
     }),
@@ -107,7 +112,7 @@ export const useStore = create<Store>()(
       name: 'kinema',
       storage: createJSONStorage(() => AsyncStorage),
       // A game in progress is not restored after closing the app.
-      partialize: ({ lang, players, settings, deckId }) => ({ lang, players, settings, deckId }),
+      partialize: ({ lang, players, settings, deckId, lastGame }) => ({ lang, players, settings, deckId, lastGame }),
     },
   ),
 );

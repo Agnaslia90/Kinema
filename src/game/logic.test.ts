@@ -9,6 +9,7 @@ import {
   drawCard,
   endTurn,
   guesserIds,
+  isInProgress,
   markCorrect,
   markPass,
   podium,
@@ -43,6 +44,14 @@ test('turn order cycles through players for each round', () => {
     g = endTurn(g);
   }
   assert.deepEqual(seen, ['a', 'b', 'c', 'a', 'b', 'c']);
+});
+
+test('a game is in progress until its last turn ends', () => {
+  let g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  assert.equal(isInProgress(null), false);
+  assert.equal(isInProgress(g), true);
+  g = endTurn(endTurn(g));
+  assert.equal(isInProgress(g), false);
 });
 
 test('round number and upcoming players', () => {

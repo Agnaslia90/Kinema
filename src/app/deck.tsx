@@ -18,6 +18,7 @@ export default function DeckScreen() {
   const settings = useStore((s) => s.settings);
   const setSettings = useStore((s) => s.setSettings);
   const startGame = useStore((s) => s.startGame);
+  const players = useStore((s) => s.players);
 
   const start = () => {
     startGame();
@@ -25,7 +26,7 @@ export default function DeckScreen() {
   };
 
   return (
-    <Screen decor="b">
+    <Screen decor="b" nav="decks">
       <Title style={{ marginBottom: 16 }}>{t('deck.title')}</Title>
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 12 }} style={{ flex: 1 }}>
         {decks.map((d) => {
@@ -69,10 +70,8 @@ export default function DeckScreen() {
           onChange={(turnSeconds) => setSettings({ turnSeconds })}
         />
       </ScrollView>
-      <View style={styles.footer}>
-        <Button label={t('deck.back')} variant="secondary" onPress={() => router.back()} style={{ flex: 1 }} />
-        <Button label={t('deck.start')} onPress={start} style={{ flex: 1.4 }} />
-      </View>
+      <Button label={t('deck.start')} onPress={start} disabled={players.length < 2} />
+      {players.length < 2 && <Body style={styles.needTwo}>{t('setup.needTwo')}</Body>}
     </Screen>
   );
 }
@@ -132,5 +131,5 @@ const styles = StyleSheet.create({
   },
   optionOn: { backgroundColor: colors.cyan, borderColor: colors.ink },
   optionText: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
-  footer: { flexDirection: 'row', gap: 14 },
+  needTwo: { textAlign: 'center', fontSize: 13, marginTop: 8 },
 });

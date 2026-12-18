@@ -24,7 +24,7 @@ export default function PlayersScreen() {
   };
 
   return (
-    <Screen>
+    <Screen nav="home">
       <View style={styles.header}>
         <Shadowed offset={3} borderRadius={radius.sm} style={{ transform: [{ rotate: '-3deg' }] }}>
           <View style={styles.logo}>

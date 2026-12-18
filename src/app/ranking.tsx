@@ -1,8 +1,8 @@
-import { Redirect, router } from 'expo-router';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Button, Screen, Shadowed, Title } from '@/components/ui';
-import { awards, podium, ranking } from '@/game/logic';
+import { Avatar, Body, Button, Screen, Shadowed, Title } from '@/components/ui';
+import { awards, isInProgress, podium, ranking } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts, radius } from '@/theme';
@@ -16,13 +16,26 @@ const STEPS = {
 
 export default function RankingScreen() {
   const { t } = useT();
-  const game = useStore((s) => s.game);
+  const current = useStore((s) => s.game);
+  const lastGame = useStore((s) => s.lastGame);
   const startGame = useStore((s) => s.startGame);
   const clearGame = useStore((s) => s.clearGame);
-  if (!game) return <Redirect href="/" />;
+  const live = isInProgress(current);
+  const game = current ?? lastGame;
+
+  if (!game) {
+    return (
+      <Screen nav="ranking">
+        <View style={styles.empty}>
+          <Title style={{ textAlign: 'center' }}>{t('rank.emptyTitle')}</Title>
+          <Body style={{ textAlign: 'center' }}>{t('rank.emptyBody')}</Body>
+        </View>
+      </Screen>
+    );
+  }
 
   const rows = ranking(game);
-  const a = awards(game);
+  const a = live ? {} : awards(game);
   const nameOf = (id: string) => game.players.find((p) => p.id === id)?.name ?? '';
   const top = podium(rows);
   const rest = rows.slice(3);
@@ -39,13 +52,14 @@ export default function RankingScreen() {
   };
   const newGame = () => {
     clearGame();
-    router.replace('/');
+    router.dismissTo('/');
   };
+  const heading = live ? t('rank.live') : current ? t('rank.over') : t('rank.last');
 
   return (
-    <Screen>
-      <Text style={styles.over}>{t('rank.over')}</Text>
-      <Title style={{ textAlign: 'center', fontSize: 28 }}>{t('rank.title')}</Title>
+    <Screen nav="ranking">
+      <Text style={styles.over}>{heading}</Text>
+      <Title style={{ textAlign: 'center', fontSize: 28 }}>{live ? t('rank.liveTitle') : t('rank.title')}</Title>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingVertical: 16 }}>
         <View style={styles.podium}>
@@ -94,15 +108,20 @@ export default function RankingScreen() {
         )}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        <Button label={t('rank.newGame')} variant="secondary" onPress={newGame} style={{ flex: 1 }} />
-        <Button label={t('rank.rematch')} onPress={rematch} style={{ flex: 1 }} />
-      </View>
+      {live ? (
+        <Button label={t('rank.backToGame')} onPress={() => router.back()} />
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 14 }}>
+          <Button label={t('rank.newGame')} variant="secondary" onPress={newGame} style={{ flex: 1 }} />
+          <Button label={t('rank.rematch')} onPress={rematch} style={{ flex: 1 }} />
+        </View>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  empty: { flex: 1, justifyContent: 'center', gap: 10, paddingHorizontal: 12 },
   over: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1.4, color: colors.text, textAlign: 'center', marginTop: 4 },
   podium: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   podiumCol: { flex: 1, alignItems: 'center', gap: 4 },
