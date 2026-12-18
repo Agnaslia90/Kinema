@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Button, Card, Screen, Title } from '@/components/ui';
 import { cardsById } from '@/data/classics';
-import { turnEvents } from '@/game/logic';
+import { ranking, turnEvents } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
 import { colors, fonts } from '@/theme';
@@ -48,6 +48,15 @@ export default function TurnEndScreen() {
               × {cardsById[e.cardId].title[lang]}
             </Text>
           ))}
+          <Text style={[styles.section, { marginTop: 12 }]}>{t('end.scores')}</Text>
+          {ranking(game).map((row) => (
+            <View key={row.player.id} style={styles.scoreRow}>
+              <Text style={styles.scorePlace}>{row.place}</Text>
+              <Avatar name={row.player.name} color={row.player.color} size={28} />
+              <Text style={styles.scoreName} numberOfLines={1}>{row.player.name}</Text>
+              <Text style={styles.scorePoints}>{t('rank.points', { points: row.points })}</Text>
+            </View>
+          ))}
         </ScrollView>
       </Card>
 
@@ -62,4 +71,8 @@ const styles = StyleSheet.create({
   section: { fontFamily: fonts.display, fontSize: 18, color: colors.pink },
   item: { fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
   by: { fontFamily: fonts.body, fontSize: 14, color: colors.inkMuted },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  scorePlace: { width: 18, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, color: colors.ink },
+  scoreName: { flex: 1, fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
+  scorePoints: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
 });

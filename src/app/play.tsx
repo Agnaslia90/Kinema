@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Card, Screen } from '@/components/ui';
-import { cardsById } from '@/data/classics';
+import { Avatar, Body, Button, Card, Screen, Shadowed } from '@/components/ui';
+import { cardsById, deckOfCard } from '@/data/classics';
 import { currentDescriberId, turnEvents } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
@@ -50,6 +50,8 @@ export default function PlayScreen() {
   const nCorrect = events.filter((e) => e.result === 'correct').length;
   const nPassed = events.length - nCorrect;
   const total = game.settings.turnSeconds;
+  const deck = deckOfCard(card.id);
+  const cardMeta = [deck && t(deck.shortKey), t(`difficulty.${card.difficulty}`)].filter(Boolean).join(' · ');
 
   const onCorrect = () => {
     if (!guesserId) return;
@@ -81,6 +83,7 @@ export default function PlayScreen() {
             <Body style={{ fontSize: 13 }}>{t('play.tally', { correct: nCorrect, passed: nPassed })}</Body>
           </View>
         </View>
+        <Shadowed offset={3} borderRadius={36}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${t('play.secondsLeft', { seconds: left })}. ${t('play.end')}`}
@@ -92,7 +95,7 @@ export default function PlayScreen() {
               cx={33}
               cy={33}
               r={26}
-              stroke={left <= 10 ? colors.pink : colors.cyan}
+              stroke={colors.pink}
               strokeWidth={7}
               fill="none"
               strokeDasharray={`${RING}`}
@@ -101,6 +104,7 @@ export default function PlayScreen() {
           </Svg>
           <Text style={styles.timerText}>{left}</Text>
         </Pressable>
+        </Shadowed>
       </View>
 
       <Card style={{ flex: 1, marginVertical: 16 }}>
@@ -109,11 +113,14 @@ export default function PlayScreen() {
             <View style={styles.tag}>
               <Text style={styles.tagText}>{t('play.movie')}</Text>
             </View>
+            <Text style={styles.meta}>{cardMeta}</Text>
+          </View>
+          <View style={{ gap: 6 }}>
+            <Text style={styles.movie} adjustsFontSizeToFit numberOfLines={3}>
+              {card.title[lang]}
+            </Text>
             <Text style={styles.year}>{card.year}</Text>
           </View>
-          <Text style={styles.movie} adjustsFontSizeToFit numberOfLines={3}>
-            {card.title[lang]}
-          </Text>
           <Svg width="100%" height={12} viewBox="0 0 300 12" preserveAspectRatio="none">
             <Path
               d={`M0 10${Array.from({ length: 15 }, () => ' l10 -8 l10 8').join('')}`}
@@ -126,9 +133,11 @@ export default function PlayScreen() {
           <Text style={styles.forbiddenLabel}>{t('play.forbidden')}</Text>
           <View style={styles.words}>
             {card.forbidden[lang].map((w, i) => (
-              <View key={w} style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
-                <Text style={[styles.wordText, WORD_COLORS[i] === colors.pink && { color: colors.text }]}>{w}</Text>
-              </View>
+              <Shadowed key={w} offset={3} borderRadius={12} style={styles.wordCell}>
+                <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
+                  <Text style={[styles.wordText, WORD_COLORS[i] === colors.pink && { color: colors.text }]}>{w}</Text>
+                </View>
+              </Shadowed>
             ))}
           </View>
           <View style={{ flex: 1 }} />
@@ -148,7 +157,7 @@ export default function PlayScreen() {
             accessibilityState={{ selected: guesserId === p.id }}
             onPress={() => setGuesserId(guesserId === p.id ? null : p.id)}
             hitSlop={4}>
-            <Avatar name={p.name} color={p.color} size={48} selected={guesserId === p.id} />
+            <Avatar name={p.name} color={p.color} size={50} selected={guesserId === p.id} />
           </Pressable>
         ))}
       </View>
@@ -174,8 +183,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  timerText: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink },
-  cardBody: { flex: 1, padding: 22, gap: 14 },
+  timerText: { fontFamily: fonts.display, fontSize: 20, color: colors.ink, includeFontPadding: false },
+  cardBody: { flex: 1, paddingVertical: 24, paddingHorizontal: 22, gap: 16 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tag: {
     backgroundColor: colors.lilac,
@@ -186,13 +195,19 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   tagText: { fontFamily: fonts.display, fontSize: 13, color: colors.ink },
-  year: { fontFamily: fonts.bold, fontSize: 15, color: colors.inkMuted },
-  movie: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: colors.ink },
+  meta: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkMuted, flexShrink: 1, textAlign: 'right' },
+  year: { fontFamily: fonts.bold, fontSize: 18, color: colors.inkMuted },
+  movie: {
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 40,
+    color: colors.ink,
+    transform: [{ rotate: '-2deg' }],
+  },
   forbiddenLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
-  words: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  words: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 9, columnGap: 9 },
+  wordCell: { width: '48%', flexGrow: 1 },
   word: {
-    width: '47%',
-    flexGrow: 1,
     borderWidth: border,
     borderColor: colors.ink,
     borderRadius: 12,
@@ -210,7 +225,7 @@ const styles = StyleSheet.create({
   },
   ruleText: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   whoLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.text, marginBottom: 10 },
-  guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
+  guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 12, marginLeft: -7 },
   actions: { flexDirection: 'row', gap: 14 },
 });
 
