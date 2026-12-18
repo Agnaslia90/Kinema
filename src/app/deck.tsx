@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 import { Body, Button, Screen, Shadowed, Title } from '@/components/ui';
 import { decks } from '@/data/classics';
@@ -34,13 +35,24 @@ export default function DeckScreen() {
               <Pressable
                 accessibilityRole="radio"
                 accessibilityState={{ selected, disabled: d.locked }}
+                accessibilityHint={d.locked ? t('deck.lockedLabel') : undefined}
                 disabled={d.locked}
                 onPress={() => setDeck(d.id)}
-                style={[styles.deck, selected && styles.deckOn, d.locked && { opacity: 0.55 }]}>
-                <Text style={styles.deckName}>{t(d.nameKey)}</Text>
-                <Text style={styles.deckMeta}>
-                  {d.locked ? t('deck.locked') : t('deck.cards', { count: d.cards.length })}
-                </Text>
+                style={[styles.deck, selected && styles.deckOn, d.locked && styles.deckLocked]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.deckName}>{t(d.nameKey)}</Text>
+                  <Text style={styles.deckMeta}>
+                    {d.locked ? t('deck.locked') : t('deck.cards', { count: d.cards.length })}
+                  </Text>
+                </View>
+                {d.locked && (
+                  <View style={styles.lock}>
+                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                      <Rect x={5} y={11} width={14} height={10} rx={2} stroke={colors.ink} strokeWidth={2.4} />
+                      <Path d="M8 11V8a4 4 0 018 0v3" stroke={colors.ink} strokeWidth={2.4} strokeLinecap="round" />
+                    </Svg>
+                  </View>
+                )}
               </Pressable>
             </Shadowed>
           );
@@ -89,9 +101,22 @@ const styles = StyleSheet.create({
     borderColor: colors.ink,
     borderRadius: radius.md,
     padding: 14,
-    gap: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   deckOn: { backgroundColor: colors.yellow },
+  deckLocked: { backgroundColor: colors.cardSoft },
+  lock: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    backgroundColor: colors.lilac,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   deckName: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
   deckMeta: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkMuted },
   label: { fontFamily: fonts.bold, fontSize: 15, color: colors.text, marginTop: 10 },
