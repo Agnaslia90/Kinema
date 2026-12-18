@@ -125,6 +125,27 @@ test('awards: streak, fastest guess and most passes', () => {
   assert.deepEqual(a.passes, { playerId: 'b', count: 2 });
 });
 
+test('classics deck: about 100 well-formed bilingual cards', async () => {
+  const { classics } = await import('../data/classics.ts');
+  assert.ok(classics.length >= 100, `only ${classics.length} cards`);
+  assert.equal(new Set(classics.map((c) => c.id)).size, classics.length, 'duplicate ids');
+  for (const lang of ['es', 'en'] as const) {
+    const titles = classics.map((c) => c.title[lang].toLowerCase());
+    assert.equal(new Set(titles).size, titles.length, `duplicate ${lang} titles`);
+  }
+  for (const c of classics) {
+    assert.ok(c.year >= 1900 && c.year <= 2026, `${c.id}: year`);
+    assert.ok(['easy', 'medium', 'hard'].includes(c.difficulty), `${c.id}: difficulty`);
+    for (const lang of ['es', 'en'] as const) {
+      assert.ok(c.title[lang].trim(), `${c.id}: ${lang} title`);
+      const words = c.forbidden[lang].map((w) => w.trim().toLowerCase());
+      assert.equal(words.length, 4, `${c.id}: ${lang} needs 4 words`);
+      assert.equal(new Set(words).size, 4, `${c.id}: repeated ${lang} word`);
+      assert.ok(words.every(Boolean), `${c.id}: empty ${lang} word`);
+    }
+  }
+});
+
 test('format fills names and picks singular or plural', async () => {
   const { format } = await import('../i18n/strings.ts');
   assert.equal(format('{name}: {n} {n|punto|puntos}', { name: 'Ana', n: 1 }), 'Ana: 1 punto');
