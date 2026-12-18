@@ -10,6 +10,7 @@ import {
   endTurn,
   markCorrect,
   markPass,
+  resumeAfterPause,
   type GameState,
   type Player,
   type Settings,
@@ -48,6 +49,7 @@ type Store = {
   correct: (guesserId: string) => void;
   pass: () => void;
   finishTurn: () => void;
+  resume: (pausedMs: number) => void;
   clearGame: () => void;
 };
 
@@ -105,6 +107,10 @@ export const useStore = create<Store>()(
         if (!game) return;
         const next = endTurn(game);
         set(next.finished ? { game: next, lastGame: next } : { game: next });
+      },
+      resume: (pausedMs) => {
+        const game = get().game;
+        if (game) set({ game: resumeAfterPause(game, pausedMs) });
       },
       clearGame: () => set({ game: null }),
     }),
