@@ -32,7 +32,7 @@ export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
       </Svg>
 
       {/* squiggle */}
-      <Svg width={90} height={26} viewBox="0 0 90 26" style={[styles.abs, flip ? { top: 70, left: -14 } : { top: 96, right: -14 }]}>
+      <Svg width={90} height={26} viewBox="0 0 90 26" style={[styles.abs, flip ? { bottom: 200, left: -14 } : { top: 96, right: -14 }]}>
         <Path
           d="M3 13c9-11 13-11 21 0s12 11 21 0 13-11 21 0 12 11 21 0"
           fill="none"
