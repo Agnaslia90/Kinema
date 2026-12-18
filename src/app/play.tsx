@@ -1,15 +1,15 @@
 import * as Haptics from 'expo-haptics';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Card, Screen, Shadowed } from '@/components/ui';
+import { Avatar, Body, Button, Card, Screen, Shadowed, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
-import { currentDescriberId, turnEvents } from '@/game/logic';
+import { autoGuesserId, currentDescriberId, turnEvents } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts } from '@/theme';
+import { border, colors, fonts, radius } from '@/theme';
 
 const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
 const RING = 2 * Math.PI * 26;
@@ -21,6 +21,7 @@ export default function PlayScreen() {
   const pass = useStore((s) => s.pass);
   const finishTurn = useStore((s) => s.finishTurn);
   const [guesserId, setGuesserId] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const [left, setLeft] = useState(game?.settings.turnSeconds ?? 60);
   const ended = useRef(false);
 
@@ -53,11 +54,17 @@ export default function PlayScreen() {
   const deck = deckOfCard(card.id);
   const cardMeta = [deck && t(deck.shortKey), t(`difficulty.${card.difficulty}`)].filter(Boolean).join(' · ');
 
-  const onCorrect = () => {
-    if (!guesserId) return;
+  const score = (id: string) => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    correct(guesserId);
+    correct(id);
     setGuesserId(null);
+    setPicking(false);
+  };
+  // Always active: scores straight away if we know who guessed, else asks.
+  const onCorrect = () => {
+    const id = guesserId ?? autoGuesserId(game);
+    if (id) score(id);
+    else setPicking(true);
   };
   const onPass = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -164,8 +171,34 @@ export default function PlayScreen() {
 
       <View style={styles.actions}>
         <Button label={t('play.pass')} variant="secondary" onPress={onPass} style={{ flex: 1 }} />
-        <Button label={t('play.correct')} onPress={onCorrect} disabled={!guesserId} style={{ flex: 1 }} />
+        <Button label={t('play.correct')} onPress={onCorrect} style={{ flex: 1 }} />
       </View>
+
+      <Modal visible={picking} transparent animationType="fade" onRequestClose={() => setPicking(false)}>
+        <View style={styles.backdrop}>
+          <Shadowed offset={6} borderRadius={radius.lg} style={{ alignSelf: 'stretch' }}>
+            <View style={styles.sheet}>
+              <Title style={styles.sheetTitle}>{t('play.pickGuesser')}</Title>
+              <View style={styles.sheetGrid} accessibilityRole="radiogroup">
+                {guessers.map((p) => (
+                  <Pressable
+                    key={p.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={p.name}
+                    onPress={() => score(p.id)}
+                    style={styles.sheetOption}>
+                    <Avatar name={p.name} color={p.color} size={64} />
+                    <Text style={styles.sheetName} numberOfLines={1}>
+                      {p.name}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Button label={t('play.cancel')} variant="secondary" onPress={() => setPicking(false)} />
+            </View>
+          </Shadowed>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -227,5 +260,23 @@ const styles = StyleSheet.create({
   whoLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.text, marginBottom: 10 },
   guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 12, marginLeft: -7 },
   actions: { flexDirection: 'row', gap: 14 },
+  backdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+    backgroundColor: 'rgba(18, 14, 42, 0.85)',
+  },
+  sheet: {
+    backgroundColor: colors.card,
+    borderWidth: border,
+    borderColor: colors.ink,
+    borderRadius: radius.lg,
+    padding: 22,
+    gap: 20,
+  },
+  sheetTitle: { color: colors.ink, fontSize: 26, textAlign: 'center' },
+  sheetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
+  sheetOption: { width: 84, alignItems: 'center', gap: 6, paddingVertical: 4 },
+  sheetName: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink, maxWidth: '100%' },
 });
 

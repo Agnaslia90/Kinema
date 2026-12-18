@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  autoGuesserId,
   awards,
   createGame,
   currentDescriberId,
   currentRound,
   drawCard,
   endTurn,
+  guesserIds,
   markCorrect,
   markPass,
   podium,
@@ -91,6 +93,19 @@ test('ranking shares places on ties', () => {
     ['b', 1, 1],
     ['c', 0, 3],
   ]);
+});
+
+test('guessers are everyone but the describer', () => {
+  const g = newGame();
+  assert.deepEqual(guesserIds(g), ['b', 'c']);
+  assert.equal(autoGuesserId(g), null);
+  assert.deepEqual(guesserIds(endTurn(g)), ['a', 'c']);
+});
+
+test('with two players the guesser is picked automatically', () => {
+  const g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  assert.equal(autoGuesserId(g), 'b');
+  assert.equal(autoGuesserId(endTurn(g)), 'a');
 });
 
 test('podium puts tied players on the same step', () => {
