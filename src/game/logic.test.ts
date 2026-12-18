@@ -9,6 +9,7 @@ import {
   endTurn,
   markCorrect,
   markPass,
+  podium,
   ranking,
   scores,
   totalTurns,
@@ -90,6 +91,24 @@ test('ranking shares places on ties', () => {
     ['b', 1, 1],
     ['c', 0, 3],
   ]);
+});
+
+test('podium puts tied players on the same step', () => {
+  let g = drawCard(newGame(), 0, noShuffle);
+  g = markCorrect(g, 'b', 10); // a:1 b:1 c:0
+  const cols = podium(ranking(g));
+  assert.deepEqual(cols.map((c) => c && [c.row.player.id, c.step]), [
+    ['b', 1],
+    ['a', 1],
+    ['c', 3],
+  ]);
+});
+
+test('podium leaves the third column empty with two players', () => {
+  const g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  const cols = podium(ranking(g));
+  assert.equal(cols.length, 3);
+  assert.equal(cols[2], undefined);
 });
 
 test('awards: streak, fastest guess and most passes', () => {
