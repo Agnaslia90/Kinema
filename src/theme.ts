@@ -1,12 +1,12 @@
-// 90s look (Memphis shapes, thick outlines, flat offset shadows)
-// with the neon palette chosen in the design canvas.
+// 90s look (Memphis shapes, thick outlines, flat offset shadows),
+// toned down for long sessions: softer whites and muted shadows.
 export const colors = {
-  bg: '#120E2A',
+  bg: '#17133A',
   ink: '#120E2A',
-  text: '#F4F1FF',
-  textMuted: '#ADA6D6',
-  card: '#F4F1FF',
-  cardSoft: '#E6E0FF',
+  text: '#E7E3F5',
+  textMuted: '#A49DC9',
+  card: '#E9E5F4',
+  cardSoft: '#D9D2EE',
   inkMuted: '#4A4A55',
   pink: '#E0196F',
   cyan: '#3EE6E0',
@@ -14,6 +14,8 @@ export const colors = {
   yellow: '#FFD23F',
   orange: '#F29E4C',
   lime: '#8BE36B',
+  /** Offset shadow behind cards and buttons. */
+  shadow: '#2B5F6B',
 } as const;
 
 /** Avatar colours, each with a text colour that reads well on it. */

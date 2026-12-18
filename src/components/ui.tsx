@@ -64,7 +64,7 @@ export function Sheet({
 export function Shadowed({
   children,
   offset = 5,
-  shadowColor = colors.cyan,
+  shadowColor = colors.shadow,
   borderRadius = radius.md,
   style,
 }: {
