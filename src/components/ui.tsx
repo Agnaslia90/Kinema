@@ -63,7 +63,7 @@ export function Sheet({
 /** A box with the flat, offset 90s shadow (works the same on iOS, Android and web). */
 export function Shadowed({
   children,
-  offset = 5,
+  offset = 4,
   shadowColor = colors.shadow,
   borderRadius = radius.md,
   style,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden' },
   safe: { flex: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
   button: {
-    minHeight: 60,
+    minHeight: 50,
     borderWidth: border,
     borderColor: colors.ink,
     borderRadius: radius.md,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
-  buttonText: { fontFamily: fonts.bold, fontSize: 18 },
+  buttonText: { fontFamily: fonts.bold, fontSize: 16 },
   card: {
     backgroundColor: colors.card,
     borderWidth: border,
@@ -209,11 +209,11 @@ const styles = StyleSheet.create({
   ring: { alignItems: 'center', justifyContent: 'center', borderWidth: border, borderColor: 'transparent' },
   title: {
     fontFamily: fonts.display,
-    fontSize: 30,
+    fontSize: 26,
     color: colors.text,
     transform: [{ rotate: '-2deg' }],
   },
-  body: { fontFamily: fonts.body, fontSize: 15, color: colors.textMuted },
+  body: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted },
   chip: {
     alignSelf: 'flex-start',
     borderWidth: border,
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  chipText: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
+  chipText: { fontFamily: fonts.bold, fontSize: 12, color: colors.ink },
   backdrop: {
     flex: 1,
     justifyContent: 'center',
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     borderWidth: border,
     borderColor: colors.ink,
     borderRadius: radius.lg,
-    padding: 22,
-    gap: 16,
+    padding: 18,
+    gap: 12,
   },
 });

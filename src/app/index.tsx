@@ -58,7 +58,7 @@ export default function PlayersScreen() {
         </View>
       </View>
 
-      <ScrollView style={styles.list} contentContainerStyle={{ gap: 12, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.list} contentContainerStyle={{ gap: 10, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
         {players.map((p) => (
           <Shadowed key={p.id} offset={4}>
             <View style={styles.row}>
@@ -146,9 +146,9 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 16,
   },
-  mode: { flex: 1, minHeight: 44, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  mode: { flex: 1, minHeight: 38, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   modeOn: { backgroundColor: colors.cyan },
-  modeText: { fontFamily: fonts.bold, fontSize: 15, color: colors.inkMuted },
+  modeText: { fontFamily: fonts.bold, fontSize: 14, color: colors.inkMuted },
   soon: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted },
   list: { flex: 1 },
   row: {
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 4,
   },
-  rowName: { flex: 1, fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
+  rowName: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
   remove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   addRow: {
     flexDirection: 'row',
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     padding: 6,
     paddingLeft: 14,
   },
-  input: { flex: 1, minHeight: 44, fontFamily: fonts.medium, fontSize: 17, color: colors.text },
+  input: { flex: 1, minHeight: 40, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   addButton: {
     width: 44,
     height: 44,

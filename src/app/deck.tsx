@@ -28,7 +28,7 @@ export default function DeckScreen() {
   return (
     <Screen decor="b" nav="decks">
       <Title style={{ marginBottom: 16 }}>{t('deck.title')}</Title>
-      <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 12 }} style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 12 }} style={{ flex: 1 }}>
         {decks.map((d) => {
           const selected = d.id === deckId;
           return (
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     borderWidth: border,
     borderColor: colors.ink,
     borderRadius: radius.md,
-    padding: 14,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -116,13 +116,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deckName: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
-  deckMeta: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkMuted },
-  label: { fontFamily: fonts.bold, fontSize: 15, color: colors.text, marginTop: 10 },
+  deckName: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  deckMeta: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
+  label: { fontFamily: fonts.bold, fontSize: 14, color: colors.text, marginTop: 10 },
   options: { flexDirection: 'row', gap: 10 },
   option: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 42,
     borderRadius: radius.sm,
     borderWidth: border,
     borderColor: colors.text,
@@ -130,6 +130,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   optionOn: { backgroundColor: colors.cyan, borderColor: colors.ink },
-  optionText: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+  optionText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
   needTwo: { textAlign: 'center', fontSize: 13, marginTop: 8 },
 });

@@ -39,5 +39,5 @@ export const fonts = {
   bold: 'DMSans_700Bold',
 } as const;
 
-export const border = 3;
+export const border = 2.5;
 export const radius = { sm: 10, md: 14, lg: 22, pill: 999 } as const;

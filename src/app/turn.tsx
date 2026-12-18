@@ -57,7 +57,7 @@ export default function TurnScreen() {
           <Text style={styles.itsTurn}>{t('turn.itsTurn')}</Text>
           <View style={styles.bigAvatar}>
             <View style={styles.bigAvatarShadow} />
-            <Avatar name={describer.name} color={describer.color} size={150} />
+            <Avatar name={describer.name} color={describer.color} size={120} />
           </View>
           <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
             {describer.name}
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
   },
   name: {
     fontFamily: fonts.display,
-    fontSize: 46,
-    lineHeight: 52,
+    fontSize: 38,
+    lineHeight: 44,
     color: colors.ink,
     maxWidth: '100%',
     transform: [{ rotate: '-2deg' }],

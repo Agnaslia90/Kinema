@@ -164,7 +164,7 @@ export default function PlayScreen() {
             accessibilityState={{ selected: guesserId === p.id }}
             onPress={() => setGuesserId(guesserId === p.id ? null : p.id)}
             hitSlop={4}>
-            <Avatar name={p.name} color={p.color} size={50} selected={guesserId === p.id} />
+            <Avatar name={p.name} color={p.color} size={44} selected={guesserId === p.id} />
           </Pressable>
         ))}
       </View>
@@ -232,8 +232,8 @@ const styles = StyleSheet.create({
   year: { fontFamily: fonts.bold, fontSize: 18, color: colors.inkMuted },
   movie: {
     fontFamily: fonts.display,
-    fontSize: 34,
-    lineHeight: 40,
+    fontSize: 30,
+    lineHeight: 35,
     color: colors.ink,
     transform: [{ rotate: '-2deg' }],
   },
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
   },
-  wordText: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
+  wordText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
   rule: {
     borderWidth: 2,
     borderStyle: 'dashed',

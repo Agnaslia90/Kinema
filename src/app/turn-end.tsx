@@ -25,9 +25,9 @@ export default function TurnEndScreen() {
 
   return (
     <Screen decor="b" nav={null}>
-      <Title style={{ textAlign: 'center', fontSize: 40, marginTop: 8 }}>{t('end.timeUp')}</Title>
+      <Title style={{ textAlign: 'center', fontSize: 34, marginTop: 8 }}>{t('end.timeUp')}</Title>
       <View style={styles.who}>
-        <Avatar name={describer.name} color={describer.color} size={56} />
+        <Avatar name={describer.name} color={describer.color} size={48} />
         <Text style={styles.summary}>{t('end.summary', { name: describer.name, count: guessed.length })}</Text>
       </View>
 
@@ -67,9 +67,9 @@ export default function TurnEndScreen() {
 
 const styles = StyleSheet.create({
   who: { alignItems: 'center', gap: 10, marginVertical: 18 },
-  summary: { fontFamily: fonts.bold, fontSize: 18, color: colors.text, textAlign: 'center' },
+  summary: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, textAlign: 'center' },
   section: { fontFamily: fonts.display, fontSize: 18, color: colors.pink },
-  item: { fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
+  item: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   by: { fontFamily: fonts.body, fontSize: 14, color: colors.inkMuted },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   scorePlace: { width: 18, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, color: colors.ink },
