@@ -32,7 +32,7 @@ export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
       </Svg>
 
       {/* squiggle */}
-      <Svg width={90} height={26} viewBox="0 0 90 26" style={[styles.abs, flip ? { top: 70, left: -14 } : { top: 100, right: -14 }]}>
+      <Svg width={90} height={26} viewBox="0 0 90 26" style={[styles.abs, flip ? { top: 70, left: -14 } : { top: 96, right: -14 }]}>
         <Path
           d="M3 13c9-11 13-11 21 0s12 11 21 0 13-11 21 0 12 11 21 0"
           fill="none"
@@ -63,12 +63,47 @@ export function Decor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
         })}
       </Svg>
 
+      {/* yellow square */}
+      <View style={[styles.abs, styles.square, flip ? { top: 330, right: -14 } : { top: 300, left: -14 }]} />
+
+      {/* small ring */}
+      <View style={[styles.abs, styles.ring, flip ? { bottom: 70, left: 26 } : { bottom: 70, right: 30 }]} />
+
+      {/* striped bar */}
+      <Svg
+        width={26}
+        height={90}
+        viewBox="0 0 26 90"
+        style={[styles.abs, flip ? { top: 150, right: -12 } : { top: 380, right: -12 }, { transform: [{ rotate: flip ? '-18deg' : '18deg' }] }]}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <Rect key={i} y={i * 12} width={26} height={8} fill={colors.lilac} />
+        ))}
+        {Array.from({ length: 8 }, (_, i) => (
+          <Rect key={`w${i}`} y={i * 12 + 8} width={26} height={4} fill={colors.text} />
+        ))}
+      </Svg>
+
+      {/* scribble */}
+      <Svg width={70} height={90} viewBox="0 0 70 90" style={[styles.abs, flip ? { top: 110, left: -34 } : { bottom: 160, right: -18 }]}>
+        <Path
+          d="M8 6c30 4 40 14 10 22s-20 20 14 24-6 20 30 30"
+          fill="none"
+          stroke={colors.text}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      </Svg>
+
       {/* small triangle */}
-      <Svg width={40} height={36} viewBox="0 0 40 36" style={[styles.abs, flip ? { bottom: 120, right: 12 } : { top: 150, right: 30 }, { transform: [{ rotate: '14deg' }] }]}>
+      <Svg width={40} height={36} viewBox="0 0 40 36" style={[styles.abs, flip ? { bottom: 120, right: 12 } : { top: 128, right: 34 }, { transform: [{ rotate: '14deg' }] }]}>
         <Path d="M20 3l17 30H3z" fill={colors.yellow} stroke={colors.ink} strokeWidth={3} strokeLinejoin="round" />
       </Svg>
     </View>
   );
 }
 
-const styles = StyleSheet.create({ abs: { position: 'absolute' } });
+const styles = StyleSheet.create({
+  abs: { position: 'absolute' },
+  square: { width: 30, height: 30, backgroundColor: colors.yellow, transform: [{ rotate: '20deg' }] },
+  ring: { width: 18, height: 18, borderRadius: 9, borderWidth: 4, borderColor: colors.cyan },
+});
