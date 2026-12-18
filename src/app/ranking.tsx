@@ -59,14 +59,14 @@ export default function RankingScreen() {
   return (
     <Screen nav="ranking">
       <Text style={styles.over}>{heading}</Text>
-      <Title style={{ textAlign: 'center', fontSize: 28 }}>{live ? t('rank.liveTitle') : t('rank.title')}</Title>
+      <Title style={{ textAlign: 'center', fontSize: 24 }}>{live ? t('rank.liveTitle') : t('rank.title')}</Title>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingVertical: 16 }}>
         <View style={styles.podium}>
           {top.map((col, i) =>
             col ? (
               <View key={col.row.player.id} style={styles.podiumCol}>
-                <Avatar name={col.row.player.name} color={col.row.player.color} size={col.step === 1 ? 64 : 52} />
+                <Avatar name={col.row.player.name} color={col.row.player.color} size={col.step === 1 ? 56 : 46} />
                 <Text style={styles.podiumName} numberOfLines={1}>{col.row.player.name}</Text>
                 <Text style={styles.points}>{t('rank.points', { points: col.row.points })}</Text>
                 <Shadowed offset={4} borderRadius={12} style={{ alignSelf: 'stretch' }}>
