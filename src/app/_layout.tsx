@@ -7,6 +7,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { colors } from '@/theme';
 
@@ -33,7 +34,12 @@ export default function RootLayout() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
-          animation: 'fade',
+          // New screens slide in from the right. iOS: native push without the
+          // shadow (cleaner on the dark background); Android: the same slide.
+          animation: Platform.select({ ios: 'simple_push', default: 'ios_from_right' }),
+          // The game moves forward with router.replace, which would otherwise
+          // animate like going back.
+          animationTypeForReplace: 'push',
         }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="deck" />
