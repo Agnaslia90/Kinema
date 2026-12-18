@@ -112,6 +112,18 @@ function answer(
   return { ...state, events: [...state.events, event], currentCardId: null };
 }
 
+/** Everyone who can guess this turn: all players except the describer. */
+export function guesserIds(state: GameState): string[] {
+  const describer = currentDescriberId(state);
+  return state.order.filter((id) => id !== describer);
+}
+
+/** With a single possible guesser there is nothing to ask: it is them. */
+export function autoGuesserId(state: GameState): string | null {
+  const ids = guesserIds(state);
+  return ids.length === 1 ? ids[0] : null;
+}
+
 export function markCorrect(state: GameState, guesserId: string, now: number): GameState {
   if (guesserId === currentDescriberId(state)) return state;
   return answer(state, 'correct', now, guesserId);
