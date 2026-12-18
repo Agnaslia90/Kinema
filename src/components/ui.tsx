@@ -50,7 +50,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Shadowed offset={6} borderRadius={radius.lg} style={{ alignSelf: 'stretch' }}>
           <View style={styles.sheet}>{children}</View>
