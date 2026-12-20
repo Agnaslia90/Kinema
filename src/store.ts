@@ -6,6 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { decks } from '@/data/classics';
 import {
   createGame,
+  playableCards,
   drawCard,
   endTurn,
   markCorrect,
@@ -88,7 +89,7 @@ export const useStore = create<Store>()(
       startGame: () => {
         const { players, settings, deckId } = get();
         const deck = decks.find((d) => d.id === deckId) ?? decks[0];
-        set({ game: createGame(players, settings, deck.cards.map((c) => c.id)) });
+        set({ game: createGame(players, settings, playableCards(deck.cards, settings.mode).map((c) => c.id)) });
       },
       startTurn: () => {
         const game = get().game;

@@ -5,7 +5,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Screen } from '@/components/screen';
 import { Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
 import { decks } from '@/data/classics';
-import { gameModes, type GameMode } from '@/game/logic';
+import { gameModes, playableCards, type GameMode } from '@/game/logic';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts, radius } from '@/theme';
@@ -16,6 +16,7 @@ const MODE_TEXT: Record<GameMode, { name: StringKey; hint: StringKey }> = {
   describe: { name: 'mode.describe', hint: 'mode.describeHint' },
   mime: { name: 'mode.mime', hint: 'mode.mimeHint' },
   oneWord: { name: 'mode.oneWord', hint: 'mode.oneWordHint' },
+  hum: { name: 'mode.hum', hint: 'mode.humHint' },
 };
 
 export default function DeckScreen() {
@@ -69,7 +70,7 @@ export default function DeckScreen() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.deckName}>{t(d.nameKey)}</Text>
                   <Text style={styles.deckMeta}>
-                    {d.locked ? t('deck.locked') : t('deck.cards', { count: d.cards.length })}
+                    {d.locked ? t('deck.locked') : t('deck.cards', { count: playableCards(d.cards, settings.mode).length })}
                   </Text>
                 </View>
                 {d.locked && (
