@@ -36,6 +36,9 @@ export const avatarColors: { bg: string; text: string }[] = [
   { bg: colors.lime, text: colors.ink },
 ];
 
+/** Colour that marks each team (team 1, team 2). */
+export const teamColors = [colors.cyan, colors.yellow] as const;
+
 export function avatarTextColor(bg: string): string {
   return avatarColors.find((c) => c.bg === bg)?.text ?? colors.ink;
 }

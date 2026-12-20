@@ -7,7 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, Card, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
-import { autoGuesserId, currentDescriberId, turnEvents, type GameMode } from '@/game/logic';
+import { autoGuesserId, currentDescriberId, guesserIds, teamOf, turnEvents, type GameMode } from '@/game/logic';
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
@@ -91,7 +91,8 @@ export default function PlayScreen() {
   const card = cardsById[game.currentCardId];
   const mode = game.settings.mode;
   const describer = game.players.find((p) => p.id === currentDescriberId(game))!;
-  const guessers = game.players.filter((p) => p.id !== describer.id);
+  const team = teamOf(game, describer.id);
+  const guessers = game.players.filter((p) => guesserIds(game).includes(p.id));
   const events = turnEvents(game, game.turn);
   const nCorrect = events.filter((e) => e.result === 'correct').length;
   const nPassed = events.length - nCorrect;
@@ -99,14 +100,16 @@ export default function PlayScreen() {
   const deck = deckOfCard(card.id);
   const cardMeta = [deck && t(deck.shortKey), t(`difficulty.${card.difficulty}`)].filter(Boolean).join(' · ');
 
-  const score = (id: string) => {
+  const score = (id: string | null) => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     correct(id);
     setGuesserId(null);
     setPicking(false);
   };
   // Always active: scores straight away if we know who guessed, else asks.
+  // In team play the point is the team's, so nobody is asked.
   const onCorrect = () => {
+    if (team !== null) return score(null);
     const id = guesserId ?? autoGuesserId(game);
     if (id) score(id);
     else setPicking(true);
@@ -140,12 +143,15 @@ export default function PlayScreen() {
       header={
       <View style={styles.top}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-          <Avatar name={describer.name} color={describer.color} size={34} />
+          <Avatar name={describer.name} color={describer.color} size={34} outlined />
           <View style={{ flex: 1 }}>
             <Text style={styles.describer} numberOfLines={1}>
               {t('play.describes', { name: describer.name })}
             </Text>
-            <Body style={styles.tally}>{t('play.tally', { correct: nCorrect, passed: nPassed })}</Body>
+            <Body style={styles.tally}>
+              {team !== null && `${t('team.name', { n: team + 1 })} · `}
+              {t('play.tally', { correct: nCorrect, passed: nPassed })}
+            </Body>
           </View>
         </View>
         <Pressable
@@ -236,6 +242,8 @@ export default function PlayScreen() {
         </View>
       </Card>
 
+      {team === null && (
+        <>
       <Text style={styles.whoLabel}>{t('play.whoGuessed')}</Text>
       <View style={styles.guessers} accessibilityRole="radiogroup">
         {guessers.map((p) => (
@@ -250,6 +258,8 @@ export default function PlayScreen() {
           </Pressable>
         ))}
       </View>
+        </>
+      )}
 
       <View style={styles.actions}>
         <Button label={t('play.pass')} variant="secondary" onPress={onPass} style={{ flex: 1 }} />

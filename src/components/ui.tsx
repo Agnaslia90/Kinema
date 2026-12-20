@@ -85,15 +85,23 @@ export function Avatar({
   color,
   size = 36,
   selected,
+  outlined,
 }: {
   name: string;
   color: string;
   size?: number;
   /** Pass a boolean to reserve room for the selection ring. */
   selected?: boolean;
+  /** A light outline, so a lilac avatar still shows on the lilac band. */
+  outlined?: boolean;
 }) {
   const face = (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
+    <View
+      style={[
+        styles.avatar,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: color },
+        outlined && { borderWidth: 2, borderColor: colors.card },
+      ]}>
       <Text
         style={{
           fontFamily: fonts.display,

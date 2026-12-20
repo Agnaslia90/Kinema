@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  assignTeams,
+  canStartGame,
   playableCards,
+  switchTeam,
+  syncTeams,
+  teamRanking,
+  type Teams,
   autoGuesserId,
   awards,
   createGame,
@@ -189,4 +195,57 @@ test('hum mode only plays cards with a well-known tune', () => {
   const cards = [{ id: 'a', hum: true }, { id: 'b' }, { id: 'c', hum: true }];
   assert.deepEqual(playableCards(cards, 'hum').map((c) => c.id), ['a', 'c']);
   assert.equal(playableCards(cards, 'describe').length, 3);
+});
+
+const five: Player[] = [
+  ...players,
+  { id: 'd', name: 'Irene', color: '#E0196F' },
+  { id: 'e', name: 'Pablo', color: '#F29E4C' },
+];
+const fiveTeams: Teams = [['a', 'b', 'c'], ['d', 'e']];
+
+function teamGame() {
+  return createGame(five, { rounds: 1, turnSeconds: 60, mode: 'describe' }, ['c1', 'c2', 'c3'], noShuffle, fiveTeams);
+}
+
+test('teams are dealt at random with sizes one apart at most', () => {
+  const teams = assignTeams(['a', 'b', 'c', 'd', 'e']);
+  assert.deepEqual([...teams[0], ...teams[1]].sort(), ['a', 'b', 'c', 'd', 'e']);
+  assert.ok(Math.abs(teams[0].length - teams[1].length) <= 1);
+});
+
+test('teams follow the player list and players can switch team', () => {
+  assert.deepEqual(syncTeams([['a', 'x'], ['b', 'd']], ['a', 'b', 'c', 'd']), [['a', 'c'], ['b', 'd']]);
+  assert.deepEqual(switchTeam([['a', 'b'], ['c']], 'b'), [['a'], ['c', 'b']]);
+});
+
+test('each team needs two players to start', () => {
+  assert.equal(canStartGame(3, null), true);
+  assert.equal(canStartGame(3, [['a', 'b'], ['c']]), false);
+  assert.equal(canStartGame(4, [['a', 'b'], ['c', 'd']]), true);
+  assert.throws(() => createGame(players, { rounds: 1, turnSeconds: 60, mode: 'describe' }, ['c1'], noShuffle, [['a', 'b'], ['c']]));
+});
+
+test('teams alternate and the smaller team repeats a describer within a round', () => {
+  let g = teamGame();
+  const seen: string[] = [];
+  while (!g.finished) {
+    seen.push(currentDescriberId(g));
+    g = endTurn(g);
+  }
+  assert.deepEqual(seen, ['d', 'a', 'e', 'b', 'd', 'c']);
+});
+
+test('in team play only teammates guess and the point goes to the team', () => {
+  let g = drawCard(teamGame(), 0, noShuffle); // d describes
+  assert.deepEqual(guesserIds(g), ['e']);
+  g = markCorrect(g, null, 10);
+  g = endTurn(g); // a describes
+  assert.deepEqual(guesserIds(g), ['b', 'c']);
+  g = markCorrect(drawCard(g, 0, noShuffle), null, 10);
+  g = markCorrect(drawCard(g, 0, noShuffle), null, 10);
+  assert.deepEqual(
+    teamRanking(g).map((r) => [r.team, r.points, r.place]),
+    [[0, 2, 1], [1, 1, 2]],
+  );
 });

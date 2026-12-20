@@ -3,11 +3,11 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, Card, Chip } from '@/components/ui';
-import { currentDescriberId, currentRound, upcomingDescriberIds, type GameMode } from '@/game/logic';
+import { currentDescriberId, currentRound, teamOf, upcomingDescriberIds, type GameMode } from '@/game/logic';
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts, radius } from '@/theme';
+import { border, colors, fonts, radius, teamColors } from '@/theme';
 
 const MODE_CHIP: Record<GameMode, StringKey> = {
   describe: 'turn.mode',
@@ -29,6 +29,8 @@ export default function TurnScreen() {
   const next = upcomingDescriberIds(game, 3)
     .map((id) => game.players.find((p) => p.id === id))
     .filter((p) => p !== undefined);
+
+  const team = teamOf(game, describer.id);
 
   const ready = () => {
     startTurn();
@@ -53,6 +55,11 @@ export default function TurnScreen() {
           <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
             {describer.name}
           </Text>
+          {team !== null && (
+            <View style={[styles.team, { backgroundColor: teamColors[team] }]}>
+              <Text style={styles.teamText}>{t('team.name', { n: team + 1 })}</Text>
+            </View>
+          )}
           <Body style={styles.hint}>{t('turn.passPhone', { name: describer.name })}</Body>
         </View>
       </Card>
@@ -89,6 +96,8 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   hint: { textAlign: 'center', maxWidth: 240 },
+  team: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4, marginTop: -4 },
+  teamText: { fontFamily: fonts.bold, fontSize: 12, color: colors.ink },
   nextLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.text },
   nextChip: {
     flexDirection: 'row',

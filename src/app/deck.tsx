@@ -5,7 +5,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Screen } from '@/components/screen';
 import { Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
 import { decks } from '@/data/classics';
-import { gameModes, playableCards, type GameMode } from '@/game/logic';
+import { canStartGame, gameModes, playableCards, type GameMode } from '@/game/logic';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts, radius } from '@/theme';
@@ -27,6 +27,9 @@ export default function DeckScreen() {
   const setSettings = useStore((s) => s.setSettings);
   const startGame = useStore((s) => s.startGame);
   const players = useStore((s) => s.players);
+  const teams = useStore((s) => s.teams);
+  const playMode = useStore((s) => s.playMode);
+  const canStart = canStartGame(players.length, playMode === 'teams' ? teams : null);
 
   const start = () => {
     startGame();
@@ -97,8 +100,10 @@ export default function DeckScreen() {
           onChange={(turnSeconds) => setSettings({ turnSeconds })}
         />
       </ScrollView>
-      <Button label={t('deck.start')} onPress={start} disabled={players.length < 2} style={{ marginTop: 4 }} />
-      {players.length < 2 && <Body style={styles.needTwo}>{t('setup.needTwo')}</Body>}
+      <Button label={t('deck.start')} onPress={start} disabled={!canStart} style={{ marginTop: 4 }} />
+      {!canStart && (
+        <Body style={styles.needTwo}>{players.length < 2 ? t('setup.needTwo') : t('setup.needTeams')}</Body>
+      )}
     </Screen>
   );
 }

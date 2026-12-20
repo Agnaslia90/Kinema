@@ -5,8 +5,11 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { decks } from '@/data/classics';
 import {
+  assignTeams,
   createGame,
   playableCards,
+  switchTeam,
+  syncTeams,
   drawCard,
   endTurn,
   markCorrect,
@@ -16,6 +19,7 @@ import {
   type Player,
   defaultSettings,
   type Settings,
+  type Teams,
   withDefaults,
 } from '@/game/logic';
 import type { Lang } from '@/i18n/strings';
@@ -26,6 +30,8 @@ function deviceLang(): Lang {
 }
 
 let idCounter = 0;
+export type PlayMode = 'solo' | 'teams';
+
 function newId(): string {
   idCounter += 1;
   return `${Date.now().toString(36)}-${idCounter}`;
@@ -36,6 +42,9 @@ type Store = {
   players: Player[];
   settings: Settings;
   deckId: string;
+  playMode: PlayMode;
+  /** Kept in step with `players` (see `syncTeams`); only used in team play. */
+  teams: Teams;
   game: GameState | null;
   /** The last finished game, shown in the ranking tab when no game is on. */
   lastGame: GameState | null;
@@ -46,10 +55,13 @@ type Store = {
   cyclePlayerColor: (id: string) => void;
   setSettings: (settings: Partial<Settings>) => void;
   setDeck: (deckId: string) => void;
+  setPlayMode: (mode: PlayMode) => void;
+  shuffleTeams: () => void;
+  switchPlayerTeam: (id: string) => void;
 
   startGame: () => void;
   startTurn: () => void;
-  correct: (guesserId: string) => void;
+  correct: (guesserId: string | null) => void;
   pass: () => void;
   finishTurn: () => void;
   resume: (pausedMs: number) => void;
@@ -63,6 +75,8 @@ export const useStore = create<Store>()(
       players: [],
       settings: defaultSettings,
       deckId: 'classics',
+      playMode: 'solo',
+      teams: [[], []],
       game: null,
       lastGame: null,
 
@@ -72,9 +86,13 @@ export const useStore = create<Store>()(
         if (!trimmed) return;
         const players = get().players;
         const color = avatarColors[players.length % avatarColors.length].bg;
-        set({ players: [...players, { id: newId(), name: trimmed, color }] });
+        const next = [...players, { id: newId(), name: trimmed, color }];
+        set({ players: next, teams: syncTeams(get().teams, next.map((p) => p.id)) });
       },
-      removePlayer: (id) => set({ players: get().players.filter((p) => p.id !== id) }),
+      removePlayer: (id) => {
+        const next = get().players.filter((p) => p.id !== id);
+        set({ players: next, teams: syncTeams(get().teams, next.map((p) => p.id)) });
+      },
       cyclePlayerColor: (id) =>
         set({
           players: get().players.map((p) => {
@@ -85,11 +103,22 @@ export const useStore = create<Store>()(
         }),
       setSettings: (settings) => set({ settings: { ...get().settings, ...settings } }),
       setDeck: (deckId) => set({ deckId }),
+      setPlayMode: (playMode) => {
+        const ids = get().players.map((p) => p.id);
+        const teams = syncTeams(get().teams, ids);
+        // First time in team play: deal everyone at random.
+        const empty = get().teams[0].length + get().teams[1].length === 0;
+        set({ playMode, teams: playMode === 'teams' && empty ? assignTeams(ids) : teams });
+      },
+      shuffleTeams: () => set({ teams: assignTeams(get().players.map((p) => p.id)) }),
+      switchPlayerTeam: (id) => set({ teams: switchTeam(get().teams, id) }),
 
       startGame: () => {
-        const { players, settings, deckId } = get();
+        const { players, settings, deckId, playMode } = get();
         const deck = decks.find((d) => d.id === deckId) ?? decks[0];
-        set({ game: createGame(players, settings, playableCards(deck.cards, settings.mode).map((c) => c.id)) });
+        const cardIds = playableCards(deck.cards, settings.mode).map((c) => c.id);
+        const teams = playMode === 'teams' ? syncTeams(get().teams, players.map((p) => p.id)) : null;
+        set({ game: createGame(players, settings, cardIds, Math.random, teams) });
       },
       startTurn: () => {
         const game = get().game;
@@ -121,7 +150,15 @@ export const useStore = create<Store>()(
       name: 'kinema',
       storage: createJSONStorage(() => AsyncStorage),
       // A game in progress is not restored after closing the app.
-      partialize: ({ lang, players, settings, deckId, lastGame }) => ({ lang, players, settings, deckId, lastGame }),
+      partialize: ({ lang, players, settings, deckId, playMode, teams, lastGame }) => ({
+        lang,
+        players,
+        settings,
+        deckId,
+        playMode,
+        teams,
+        lastGame,
+      }),
       merge: (persisted, current) => {
         const saved = persisted as Partial<Store> | undefined;
         return { ...current, ...saved, settings: withDefaults(saved?.settings) };
