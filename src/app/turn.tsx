@@ -108,7 +108,6 @@ const styles = StyleSheet.create({
     lineHeight: 44,
     color: colors.ink,
     maxWidth: '100%',
-    transform: [{ rotate: '-2deg' }],
   },
   hint: { textAlign: 'center', color: colors.inkMuted, maxWidth: 260 },
   speak: {

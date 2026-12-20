@@ -207,7 +207,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 26,
     color: colors.text,
-    transform: [{ rotate: '-2deg' }],
   },
   body: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted },
   chip: {

@@ -270,7 +270,6 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 35,
     color: colors.ink,
-    transform: [{ rotate: '-2deg' }],
   },
   forbiddenLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   words: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 9, columnGap: 9 },
