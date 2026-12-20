@@ -169,6 +169,31 @@ export function Title({ style, ...props }: TextProps & { style?: StyleProp<TextS
   return <Text accessibilityRole="header" style={[styles.title, style]} {...props} />;
 }
 
+/**
+ * Top of a screen. The slot above the title has a fixed height,
+ * so titles sit at the same place on every screen.
+ */
+export function ScreenHeader({
+  title,
+  subtitle,
+  top,
+  center = false,
+}: {
+  title: string;
+  subtitle?: string;
+  top?: ReactNode;
+  center?: boolean;
+}) {
+  const align = center ? ({ textAlign: 'center' } as const) : undefined;
+  return (
+    <View style={styles.header}>
+      <View style={[styles.headerTop, center && { justifyContent: 'center' }]}>{top}</View>
+      <Title style={align}>{title}</Title>
+      {subtitle ? <Body style={align}>{subtitle}</Body> : null}
+    </View>
+  );
+}
+
 export function Body({ style, ...props }: TextProps & { style?: StyleProp<TextStyle> }) {
   return <Text style={[styles.body, style]} {...props} />;
 }
@@ -206,8 +231,11 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fonts.display,
     fontSize: 26,
+    lineHeight: 34,
     color: colors.text,
   },
+  header: { gap: 2, marginBottom: 14 },
+  headerTop: { height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   body: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted },
   chip: {
     alignSelf: 'flex-start',

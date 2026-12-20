@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Screen, Shadowed, Title } from '@/components/ui';
+import { Avatar, Body, Button, Screen, ScreenHeader, Shadowed } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { useT, type Lang } from '@/i18n';
 import { useStore } from '@/store';
@@ -25,7 +25,11 @@ export default function PlayersScreen() {
 
   return (
     <Screen nav="home">
-      <View style={styles.header}>
+      <ScreenHeader
+        title={t('setup.title')}
+        subtitle={t('setup.subtitle')}
+        top={
+          <>
         <Shadowed offset={3} borderRadius={radius.sm} style={{ transform: [{ rotate: '-3deg' }] }}>
           <View style={styles.logo}>
             <Text style={styles.logoText}>{APP_NAME}</Text>
@@ -43,10 +47,9 @@ export default function PlayersScreen() {
             </Pressable>
           ))}
         </View>
-      </View>
-
-      <Title style={styles.title}>{t('setup.title')}</Title>
-      <Body>{t('setup.subtitle')}</Body>
+          </>
+        }
+      />
 
       <View style={styles.modeSwitch}>
         <View style={[styles.mode, styles.modeOn]}>
@@ -121,21 +124,19 @@ export default function PlayersScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   logo: {
     backgroundColor: colors.lilac,
     borderWidth: border,
     borderColor: colors.ink,
     borderRadius: radius.sm,
     paddingHorizontal: 12,
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
-  logoText: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  logoText: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: colors.ink },
   langSwitch: { flexDirection: 'row', borderWidth: 2, borderColor: colors.text, borderRadius: radius.pill, overflow: 'hidden' },
   langOption: { minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   langOptionOn: { backgroundColor: colors.text },
   langText: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
-  title: { marginBottom: 4 },
   modeSwitch: {
     flexDirection: 'row',
     backgroundColor: colors.card,
