@@ -2,10 +2,16 @@ import { Redirect, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Body, Button, Card, Chip, Screen } from '@/components/ui';
-import { currentDescriberId, currentRound, upcomingDescriberIds } from '@/game/logic';
-import { useT } from '@/i18n';
+import { currentDescriberId, currentRound, upcomingDescriberIds, type GameMode } from '@/game/logic';
+import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { colors, fonts, radius } from '@/theme';
+
+const MODE_CHIP: Record<GameMode, StringKey> = {
+  describe: 'turn.mode',
+  mime: 'turn.modeMime',
+  oneWord: 'turn.modeOneWord',
+};
 
 export default function TurnScreen() {
   const { t } = useT();
@@ -31,7 +37,7 @@ export default function TurnScreen() {
         <Text style={styles.round}>
           {t('turn.round', { round: currentRound(game), rounds: game.settings.rounds })}
         </Text>
-        <Chip label={t('turn.mode')} />
+        <Chip label={t(MODE_CHIP[game.settings.mode])} />
       </View>
 
       <Card style={{ flex: 1, marginVertical: 16 }}>

@@ -6,13 +6,27 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Avatar, Body, Button, Card, Screen, Shadowed, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
-import { autoGuesserId, currentDescriberId, turnEvents } from '@/game/logic';
-import { useT } from '@/i18n';
+import { autoGuesserId, currentDescriberId, turnEvents, type GameMode } from '@/game/logic';
+import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts } from '@/theme';
 
 const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
 const RING = 2 * Math.PI * 26;
+
+/** What the card shows instead of the forbidden words, for modes without them. */
+const NO_WORDS: Record<Exclude<GameMode, 'describe'>, { title: StringKey; rule: StringKey; icon: string }> = {
+  mime: {
+    title: 'play.mimeTitle',
+    rule: 'play.mimeRule',
+    icon: 'M8 13V5.5a1.5 1.5 0 013 0V12m0-6.5v-1a1.5 1.5 0 013 0V12m0-5.5a1.5 1.5 0 013 0V12m0-3.5a1.5 1.5 0 013 0V15a7 7 0 01-7 7h-1.2a7 7 0 01-5.6-2.8L3.6 15.4a1.6 1.6 0 012.5-2L8 15',
+  },
+  oneWord: {
+    title: 'play.oneWordTitle',
+    rule: 'play.oneWordRule',
+    icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM11 9l2-1v8',
+  },
+};
 
 /** Long single words (e.g. "Supercalifragilístico") get a smaller size so they don't break mid-word. */
 function wordFontSize(word: string) {
@@ -58,6 +72,7 @@ export default function PlayScreen() {
   if (!game || !game.currentCardId) return <Redirect href="/" />;
 
   const card = cardsById[game.currentCardId];
+  const mode = game.settings.mode;
   const describer = game.players.find((p) => p.id === currentDescriberId(game))!;
   const guessers = game.players.filter((p) => p.id !== describer.id);
   const events = turnEvents(game, game.turn);
@@ -179,27 +194,44 @@ export default function PlayScreen() {
               strokeLinejoin="round"
             />
           </Svg>
-          <Text style={styles.forbiddenLabel}>{t('play.forbidden')}</Text>
-          <View style={styles.words}>
-            {card.forbidden[lang].map((w, i) => (
-              <Shadowed key={w} offset={3} borderRadius={12} style={styles.wordCell}>
-                <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
-                  <Text
-                    numberOfLines={2}
-                    style={[
-                      styles.wordText,
-                      { fontSize: wordFontSize(w) },
-                      WORD_COLORS[i] === colors.pink && { color: colors.onAccent },
-                    ]}>
-                    {w}
-                  </Text>
-                </View>
-              </Shadowed>
-            ))}
-          </View>
+          {mode === 'describe' ? (
+            <>
+              <Text style={styles.forbiddenLabel}>{t('play.forbidden')}</Text>
+              <View style={styles.words}>
+                {card.forbidden[lang].map((w, i) => (
+                  <Shadowed key={w} offset={3} borderRadius={12} style={styles.wordCell}>
+                    <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
+                      <Text
+                        numberOfLines={2}
+                        style={[
+                          styles.wordText,
+                          { fontSize: wordFontSize(w) },
+                          WORD_COLORS[i] === colors.pink && { color: colors.onAccent },
+                        ]}>
+                        {w}
+                      </Text>
+                    </View>
+                  </Shadowed>
+                ))}
+              </View>
+            </>
+          ) : (
+            <View style={styles.noWords}>
+              <Svg width={56} height={56} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d={NO_WORDS[mode].icon}
+                  stroke={colors.ink}
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+              <Text style={styles.noWordsTitle}>{t(NO_WORDS[mode].title)}</Text>
+            </View>
+          )}
           <View style={{ flex: 1 }} />
           <View style={styles.rule}>
-            <Text style={styles.ruleText}>{t('play.rule')}</Text>
+            <Text style={styles.ruleText}>{mode === 'describe' ? t('play.rule') : t(NO_WORDS[mode].rule)}</Text>
           </View>
         </View>
       </Card>
@@ -287,6 +319,8 @@ const styles = StyleSheet.create({
     lineHeight: 38,
     color: colors.ink,
   },
+  noWords: { alignItems: 'center', gap: 8, paddingVertical: 12 },
+  noWordsTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.ink },
   forbiddenLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   words: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 9, columnGap: 9 },
   wordCell: { width: '48%', flexGrow: 1 },

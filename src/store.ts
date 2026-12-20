@@ -13,7 +13,9 @@ import {
   resumeAfterPause,
   type GameState,
   type Player,
+  defaultSettings,
   type Settings,
+  withDefaults,
 } from '@/game/logic';
 import type { Lang } from '@/i18n/strings';
 import { avatarColors } from '@/theme';
@@ -58,7 +60,7 @@ export const useStore = create<Store>()(
     (set, get) => ({
       lang: deviceLang(),
       players: [],
-      settings: { rounds: 3, turnSeconds: 60 },
+      settings: defaultSettings,
       deckId: 'classics',
       game: null,
       lastGame: null,
@@ -119,6 +121,10 @@ export const useStore = create<Store>()(
       storage: createJSONStorage(() => AsyncStorage),
       // A game in progress is not restored after closing the app.
       partialize: ({ lang, players, settings, deckId, lastGame }) => ({ lang, players, settings, deckId, lastGame }),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<Store> | undefined;
+        return { ...current, ...saved, settings: withDefaults(saved?.settings) };
+      },
     },
   ),
 );

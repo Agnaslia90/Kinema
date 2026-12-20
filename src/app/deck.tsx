@@ -4,12 +4,18 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { Body, Button, Screen, ScreenHeader, Shadowed } from '@/components/ui';
 import { decks } from '@/data/classics';
-import { useT } from '@/i18n';
+import { gameModes, type GameMode } from '@/game/logic';
+import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts, radius } from '@/theme';
 
 const ROUND_OPTIONS = [1, 2, 3, 4, 5];
 const SECOND_OPTIONS = [45, 60, 90];
+const MODE_TEXT: Record<GameMode, { name: StringKey; hint: StringKey }> = {
+  describe: { name: 'mode.describe', hint: 'mode.describeHint' },
+  mime: { name: 'mode.mime', hint: 'mode.mimeHint' },
+  oneWord: { name: 'mode.oneWord', hint: 'mode.oneWordHint' },
+};
 
 export default function DeckScreen() {
   const { t } = useT();
@@ -29,6 +35,26 @@ export default function DeckScreen() {
     <Screen nav="decks">
       <ScreenHeader title={t('deck.title')} />
       <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 12 }} style={{ flex: 1 }}>
+        <Text style={[styles.label, { marginTop: 0 }]}>{t('mode.label')}</Text>
+        <View style={styles.modes} accessibilityRole="radiogroup">
+          {gameModes.map((mode) => {
+            const on = mode === settings.mode;
+            return (
+              <Pressable
+                key={mode}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityHint={t(MODE_TEXT[mode].hint)}
+                onPress={() => setSettings({ mode })}
+                style={[styles.mode, on && styles.optionOn]}>
+                <Text style={[styles.modeName, on && { color: colors.ink }]}>{t(MODE_TEXT[mode].name)}</Text>
+                <Text style={[styles.modeHint, on && { color: colors.ink }]}>{t(MODE_TEXT[mode].hint)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Text style={styles.label}>{t('deck.label')}</Text>
         {decks.map((d) => {
           const selected = d.id === deckId;
           return (
@@ -131,5 +157,18 @@ const styles = StyleSheet.create({
   },
   optionOn: { backgroundColor: colors.cyan, borderColor: colors.ink },
   optionText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  modes: { gap: 8 },
+  mode: {
+    minHeight: 52,
+    borderRadius: radius.sm,
+    borderWidth: border,
+    borderColor: colors.text,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 2,
+    justifyContent: 'center',
+  },
+  modeName: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  modeHint: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
   needTwo: { textAlign: 'center', fontSize: 13, marginTop: 8 },
 });

@@ -18,6 +18,7 @@ import {
   scores,
   totalTurns,
   upcomingDescriberIds,
+  withDefaults,
   type Player,
 } from './logic.ts';
 
@@ -29,11 +30,11 @@ const players: Player[] = [
 const noShuffle = () => 0.999999; // Fisher-Yates with this keeps the original order
 
 function newGame() {
-  return createGame(players, { rounds: 2, turnSeconds: 60 }, ['c1', 'c2', 'c3', 'c4'], noShuffle);
+  return createGame(players, { rounds: 2, turnSeconds: 60, mode: 'describe' }, ['c1', 'c2', 'c3', 'c4'], noShuffle);
 }
 
 test('needs at least two players', () => {
-  assert.throws(() => createGame([players[0]], { rounds: 1, turnSeconds: 60 }, ['c1']));
+  assert.throws(() => createGame([players[0]], { rounds: 1, turnSeconds: 60, mode: 'describe' }, ['c1']));
 });
 
 test('turn order cycles through players for each round', () => {
@@ -47,8 +48,14 @@ test('turn order cycles through players for each round', () => {
   assert.deepEqual(seen, ['a', 'b', 'c', 'a', 'b', 'c']);
 });
 
+test('settings saved before game modes existed default to describe', () => {
+  assert.deepEqual(withDefaults({ rounds: 2, turnSeconds: 45 }), { rounds: 2, turnSeconds: 45, mode: 'describe' });
+  assert.equal(withDefaults(undefined).mode, 'describe');
+  assert.equal(withDefaults({ mode: 'mime' }).mode, 'mime');
+});
+
 test('a game is in progress until its last turn ends', () => {
-  let g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  let g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60, mode: 'describe' }, ['c1'], noShuffle);
   assert.equal(isInProgress(null), false);
   assert.equal(isInProgress(g), true);
   g = endTurn(endTurn(g));
@@ -95,7 +102,7 @@ test('time spent paused does not count for the card on screen', () => {
 });
 
 test('deck refills from used cards when it runs out', () => {
-  let g = createGame(players, { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  let g = createGame(players, { rounds: 1, turnSeconds: 60, mode: 'describe' }, ['c1'], noShuffle);
   g = markPass(drawCard(g, 0, noShuffle), 5);
   g = drawCard(g, 5, noShuffle);
   assert.equal(g.currentCardId, 'c1');
@@ -120,7 +127,7 @@ test('guessers are everyone but the describer', () => {
 });
 
 test('with two players the guesser is picked automatically', () => {
-  const g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
+  const g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60, mode: 'describe' }, ['c1'], noShuffle);
   assert.equal(autoGuesserId(g), 'b');
   assert.equal(autoGuesserId(endTurn(g)), 'a');
 });
