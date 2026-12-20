@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Card, Screen, Shadowed, Sheet, Title } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Body, Button, Card, Shadowed, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
 import { autoGuesserId, currentDescriberId, turnEvents, type GameMode } from '@/game/logic';
+import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts } from '@/theme';
@@ -69,6 +71,16 @@ export default function PlayScreen() {
     return () => clearInterval(id);
   }, []);
 
+  const pause = () => {
+    const c = clock.current;
+    if (c.runningSince !== null) c.played += Date.now() - c.runningSince;
+    c.runningSince = null;
+    c.pausedAt = Date.now();
+    setPaused(true);
+  };
+  // Android back opens the pause menu instead of leaving the game.
+  useHardwareBack(pause);
+
   if (!game || !game.currentCardId) return <Redirect href="/" />;
 
   const card = cardsById[game.currentCardId];
@@ -98,13 +110,6 @@ export default function PlayScreen() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     pass();
     setGuesserId(null);
-  };
-  const pause = () => {
-    const c = clock.current;
-    if (c.runningSince !== null) c.played += Date.now() - c.runningSince;
-    c.runningSince = null;
-    c.pausedAt = Date.now();
-    setPaused(true);
   };
   const resume = () => {
     const now = Date.now();

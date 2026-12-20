@@ -1,9 +1,11 @@
 import { Redirect, router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Button, Card, Screen, ScreenHeader } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Button, Card, ScreenHeader } from '@/components/ui';
 import { cardsById } from '@/data/classics';
 import { ranking, turnEvents } from '@/game/logic';
+import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
 import { colors, fonts } from '@/theme';
@@ -11,6 +13,7 @@ import { colors, fonts } from '@/theme';
 export default function TurnEndScreen() {
   const { t, lang } = useT();
   const game = useStore((s) => s.game);
+  useHardwareBack();
   if (!game || game.turn === 0) return <Redirect href="/" />;
 
   const lastTurn = game.turn - 1;

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Body, Button, Screen, ScreenHeader, Shadowed, Title } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Body, Button, ScreenHeader, Shadowed, Title } from '@/components/ui';
 import { awards, isInProgress, isLeader, ranking } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';

@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import { Body, Button, Screen, ScreenHeader, Shadowed } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
 import { decks } from '@/data/classics';
 import { gameModes, type GameMode } from '@/game/logic';
 import { useT, type StringKey } from '@/i18n';
