@@ -108,6 +108,7 @@ export default function DeckScreen() {
           value={settings.turnSeconds}
           onChange={(turnSeconds) => setSettings({ turnSeconds })}
         />
+        <Body style={styles.credits}>{t('deck.tmdb')}</Body>
       </ScrollView>
       <Button label={t('deck.start')} onPress={start} disabled={!canStart} style={{ marginTop: 4 }} />
       {!canStart && (
@@ -137,6 +138,7 @@ function Options({ values, value, onChange }: { values: number[]; value: number;
 }
 
 const styles = StyleSheet.create({
+  credits: { fontSize: 11, lineHeight: 15, textAlign: 'center', marginTop: 10, opacity: 0.8 },
   deck: {
     backgroundColor: colors.card,
     borderWidth: border,

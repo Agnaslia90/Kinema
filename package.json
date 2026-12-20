@@ -47,7 +47,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/game/logic.test.ts"
+    "test": "node --test --experimental-strip-types src/game/logic.test.ts",
+    "posters": "node --no-warnings --env-file-if-exists=.env.local --experimental-strip-types scripts/fetch-posters.ts"
   },
   "private": true
 }
