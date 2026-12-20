@@ -176,7 +176,7 @@ export default function PlayScreen() {
             {card.forbidden[lang].map((w, i) => (
               <Shadowed key={w} offset={3} borderRadius={12} style={styles.wordCell}>
                 <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
-                  <Text style={[styles.wordText, WORD_COLORS[i] === colors.pink && { color: colors.text }]}>{w}</Text>
+                  <Text style={[styles.wordText, WORD_COLORS[i] === colors.pink && { color: colors.onAccent }]}>{w}</Text>
                 </View>
               </Shadowed>
             ))}

@@ -11,7 +11,7 @@ import { border, colors, fonts, radius } from '@/theme';
 const STEPS = {
   1: { height: 136, bar: colors.yellow, text: colors.ink },
   2: { height: 100, bar: colors.card, text: colors.ink },
-  3: { height: 72, bar: colors.pink, text: colors.text },
+  3: { height: 72, bar: colors.pink, text: colors.onAccent },
 } as const;
 
 export default function RankingScreen() {

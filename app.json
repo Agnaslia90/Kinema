@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kinema",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#120E2A",
+          "backgroundColor": "#F4EFE6",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -39,6 +39,6 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#120E2A"
+    "backgroundColor": "#F4EFE6"
   }
 }

@@ -39,7 +39,7 @@ export default function PlayersScreen() {
               accessibilityState={{ selected: lang === l }}
               onPress={() => setLang(l)}
               style={[styles.langOption, lang === l && styles.langOptionOn]}>
-              <Text style={[styles.langText, lang === l && { color: colors.ink }]}>{l.toUpperCase()}</Text>
+              <Text style={[styles.langText, lang === l && { color: colors.bg }]}>{l.toUpperCase()}</Text>
             </Pressable>
           ))}
         </View>

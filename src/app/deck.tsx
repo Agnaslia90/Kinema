@@ -26,7 +26,7 @@ export default function DeckScreen() {
   };
 
   return (
-    <Screen decor="b" nav="decks">
+    <Screen nav="decks">
       <Title style={{ marginBottom: 16 }}>{t('deck.title')}</Title>
       <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 12 }} style={{ flex: 1 }}>
         {decks.map((d) => {

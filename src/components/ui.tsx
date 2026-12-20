@@ -14,23 +14,19 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { avatarTextColor, border, colors, fonts, radius } from '@/theme';
-import { Decor } from './decor';
 import { NavBar, type NavTab } from './navbar';
 
-/** Full-screen page: dark background, 90s shapes behind, safe-area padding. */
+/** Full-screen page with safe-area padding. */
 export function Screen({
   children,
-  decor = 'a',
   nav,
 }: {
   children: ReactNode;
-  decor?: 'a' | 'b';
   /** Shows the bottom bar; `null` shows it with no tab highlighted. */
   nav?: NavTab | null;
 }) {
   return (
     <View style={styles.screen}>
-      <Decor variant={decor} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         {children}
         {nav !== undefined && <NavBar active={nav} />}
@@ -106,7 +102,7 @@ export function Button({ label, variant = 'primary', style, disabled, ...rest }:
           pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
         ]}
         {...rest}>
-        <Text style={[styles.buttonText, { color: primary ? colors.text : colors.ink }]}>{label}</Text>
+        <Text style={[styles.buttonText, { color: primary ? colors.onAccent : colors.ink }]}>{label}</Text>
       </Pressable>
     </Shadowed>
   );
@@ -227,7 +223,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: 'rgba(18, 14, 42, 0.85)',
+    backgroundColor: 'rgba(18, 14, 42, 0.6)',
   },
   sheet: {
     backgroundColor: colors.card,

@@ -39,7 +39,7 @@ export default function TurnScreen() {
   };
 
   return (
-    <Screen decor="b" nav={null}>
+    <Screen nav={null}>
       <View style={styles.top}>
         <Text style={styles.round}>
           {t('turn.round', { round: currentRound(game), rounds: game.settings.rounds })}
@@ -48,11 +48,6 @@ export default function TurnScreen() {
       </View>
 
       <Card style={{ flex: 1, marginVertical: 16 }}>
-        <View style={styles.stripes}>
-          {[colors.cyan, colors.yellow, colors.pink, colors.lilac].map((c) => (
-            <View key={c} style={{ flex: 1, backgroundColor: c }} />
-          ))}
-        </View>
         <View style={styles.center}>
           <Text style={styles.itsTurn}>{t('turn.itsTurn')}</Text>
           <View style={styles.bigAvatar}>
@@ -95,18 +90,17 @@ export default function TurnScreen() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   round: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
-  stripes: { flexDirection: 'row', height: 16, borderBottomWidth: border, borderBottomColor: colors.ink },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingVertical: 24, paddingHorizontal: 20 },
   itsTurn: { fontFamily: fonts.display, fontSize: 20, color: colors.pink },
-  bigAvatar: { width: 156, height: 156 },
+  bigAvatar: { width: 126, height: 126 },
   bigAvatarShadow: {
     position: 'absolute',
     top: 6,
     left: 6,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: colors.cyan,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.shadow,
   },
   name: {
     fontFamily: fonts.display,
