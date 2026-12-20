@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, ScreenHeader } from '@/components/ui';
-import { cardsById } from '@/data/classics';
+import { cardsById } from '@/data/decks';
 import { ranking, teamOf, teamRanking, turnEvents } from '@/game/logic';
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT } from '@/i18n';

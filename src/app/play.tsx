@@ -6,7 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, Card, Sheet, Title } from '@/components/ui';
-import { cardsById, deckOfCard } from '@/data/classics';
+import { cardsById, deckOfCard } from '@/data/decks';
 import { autoGuesserId, currentDescriberId, guesserIds, teamOf, turnEvents, type GameMode } from '@/game/logic';
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT, type StringKey } from '@/i18n';

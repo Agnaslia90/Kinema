@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  hasEnoughCards,
   assignTeams,
   canStartGame,
   playableCards,
@@ -163,15 +164,18 @@ test('awards: streak, fastest guess and most passes', () => {
   assert.deepEqual(a.passes, { playerId: 'b', count: 2 });
 });
 
-test('classics deck: about 100 well-formed bilingual cards', async () => {
+test('decks: well-formed bilingual cards with unique ids', async () => {
   const { classics } = await import('../data/classics.ts');
-  assert.ok(classics.length >= 100, `only ${classics.length} cards`);
-  assert.equal(new Set(classics.map((c) => c.id)).size, classics.length, 'duplicate ids');
+  const { spanish } = await import('../data/spanish.ts');
+  assert.ok(classics.length >= 100, `only ${classics.length} classics`);
+  assert.ok(spanish.length >= 50, `only ${spanish.length} Spanish films`);
+  const all = [...classics, ...spanish];
+  assert.equal(new Set(all.map((c) => c.id)).size, all.length, 'duplicate ids');
   for (const lang of ['es', 'en'] as const) {
-    const titles = classics.map((c) => c.title[lang].toLowerCase());
+    const titles = all.map((c) => c.title[lang].toLowerCase());
     assert.equal(new Set(titles).size, titles.length, `duplicate ${lang} titles`);
   }
-  for (const c of classics) {
+  for (const c of all) {
     assert.ok(c.year >= 1900 && c.year <= 2026, `${c.id}: year`);
     assert.ok(['easy', 'medium', 'hard'].includes(c.difficulty), `${c.id}: difficulty`);
     for (const lang of ['es', 'en'] as const) {
@@ -248,4 +252,10 @@ test('in team play only teammates guess and the point goes to the team', () => {
     teamRanking(g).map((r) => [r.team, r.points, r.place]),
     [[0, 2, 1], [1, 1, 2]],
   );
+});
+
+test('a deck needs ten playable cards for a mode', () => {
+  const cards = Array.from({ length: 12 }, (_, i) => ({ hum: i < 9 }));
+  assert.equal(hasEnoughCards(cards, 'describe'), true);
+  assert.equal(hasEnoughCards(cards, 'hum'), false);
 });

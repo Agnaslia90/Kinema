@@ -3,7 +3,7 @@ import { getLocales } from 'expo-localization';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { decks } from '@/data/classics';
+import { decks } from '@/data/decks';
 import {
   assignTeams,
   createGame,
