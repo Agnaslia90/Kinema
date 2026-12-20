@@ -113,27 +113,3 @@ export const classics: Card[] = [
   { id: 'the-fast-and-the-furious', year: 2001, difficulty: 'easy', title: { es: 'A todo gas', en: 'The Fast and the Furious' }, forbidden: { es: ['Coches', 'Carreras', 'Familia', 'Velocidad'], en: ['Cars', 'Racing', 'Family', 'Speed'] } },
   { id: 'rain-man', year: 1988, difficulty: 'hard', title: { es: 'Rain Man', en: 'Rain Man' }, forbidden: { es: ['Hermanos', 'Casino', 'Cartas', 'Dustin Hoffman'], en: ['Brothers', 'Casino', 'Cards', 'Dustin Hoffman'] } },
 ];
-
-export type DeckInfo = {
-  id: string;
-  nameKey: 'deck.classics' | 'deck.horror' | 'deck.animation' | 'deck.spanish';
-  shortKey: 'deck.classicsShort' | 'deck.horror' | 'deck.animation' | 'deck.spanish';
-  cards: Card[];
-  locked: boolean;
-};
-
-export const decks: DeckInfo[] = [
-  { id: 'classics', nameKey: 'deck.classics', shortKey: 'deck.classicsShort', cards: classics, locked: false },
-  { id: 'horror', nameKey: 'deck.horror', shortKey: 'deck.horror', cards: [], locked: true },
-  { id: 'animation', nameKey: 'deck.animation', shortKey: 'deck.animation', cards: [], locked: true },
-  { id: 'spanish', nameKey: 'deck.spanish', shortKey: 'deck.spanish', cards: [], locked: true },
-];
-
-/** The deck a card belongs to (the first, if it is in several). */
-export function deckOfCard(cardId: string): DeckInfo | undefined {
-  return decks.find((d) => d.cards.some((c) => c.id === cardId));
-}
-
-export const cardsById: Record<string, Card> = Object.fromEntries(
-  decks.flatMap((d) => d.cards).map((c) => [c.id, c]),
-);

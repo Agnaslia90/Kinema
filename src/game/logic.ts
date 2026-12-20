@@ -20,6 +20,13 @@ export function playableCards<T extends { hum?: boolean }>(cards: T[], mode: Gam
   return mode === 'hum' ? cards.filter((c) => c.hum) : cards;
 }
 
+/** Below this, a deck repeats cards too soon to be fun in that mode. */
+export const MIN_PLAYABLE_CARDS = 10;
+
+export function hasEnoughCards(cards: { hum?: boolean }[], mode: GameMode): boolean {
+  return playableCards(cards, mode).length >= MIN_PLAYABLE_CARDS;
+}
+
 export type Settings = {
   rounds: number; // how many times each player describes
   turnSeconds: number;

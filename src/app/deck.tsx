@@ -4,8 +4,8 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { Screen } from '@/components/screen';
 import { Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
-import { decks } from '@/data/classics';
-import { canStartGame, gameModes, playableCards, type GameMode } from '@/game/logic';
+import { decks } from '@/data/decks';
+import { canStartGame, gameModes, hasEnoughCards, playableCards, type GameMode } from '@/game/logic';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
 import { border, colors, fonts, radius } from '@/theme';
@@ -29,7 +29,10 @@ export default function DeckScreen() {
   const players = useStore((s) => s.players);
   const teams = useStore((s) => s.teams);
   const playMode = useStore((s) => s.playMode);
-  const canStart = canStartGame(players.length, playMode === 'teams' ? teams : null);
+  const enoughPlayers = canStartGame(players.length, playMode === 'teams' ? teams : null);
+  const deck = decks.find((d) => d.id === deckId);
+  const enoughCards = !!deck && hasEnoughCards(deck.cards, settings.mode);
+  const canStart = enoughPlayers && enoughCards;
 
   const start = () => {
     startGame();
@@ -61,19 +64,25 @@ export default function DeckScreen() {
         <Text style={styles.label}>{t('deck.label')}</Text>
         {decks.map((d) => {
           const selected = d.id === deckId;
+          // Locked decks, and decks with too few cards for the mode, can't be picked.
+          const off = d.locked || !hasEnoughCards(d.cards, settings.mode);
           return (
-            <Shadowed key={d.id} style={d.locked && { boxShadow: 'none' }}>
+            <Shadowed key={d.id} style={off && { boxShadow: 'none' }}>
               <Pressable
                 accessibilityRole="radio"
-                accessibilityState={{ selected, disabled: d.locked }}
+                accessibilityState={{ selected, disabled: off }}
                 accessibilityHint={d.locked ? t('deck.lockedLabel') : undefined}
-                disabled={d.locked}
+                disabled={off}
                 onPress={() => setDeck(d.id)}
-                style={[styles.deck, selected && styles.deckOn, d.locked && styles.deckLocked]}>
+                style={[styles.deck, selected && !off && styles.deckOn, off && styles.deckLocked]}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.deckName}>{t(d.nameKey)}</Text>
                   <Text style={styles.deckMeta}>
-                    {d.locked ? t('deck.locked') : t('deck.cards', { count: playableCards(d.cards, settings.mode).length })}
+                    {d.locked
+                      ? t('deck.locked')
+                      : off
+                        ? t('deck.fewCards')
+                        : t('deck.cards', { count: playableCards(d.cards, settings.mode).length })}
                   </Text>
                 </View>
                 {d.locked && (
@@ -102,7 +111,9 @@ export default function DeckScreen() {
       </ScrollView>
       <Button label={t('deck.start')} onPress={start} disabled={!canStart} style={{ marginTop: 4 }} />
       {!canStart && (
-        <Body style={styles.needTwo}>{players.length < 2 ? t('setup.needTwo') : t('setup.needTeams')}</Body>
+        <Body style={styles.needTwo}>
+          {!enoughCards ? t('deck.pickDeck') : players.length < 2 ? t('setup.needTwo') : t('setup.needTeams')}
+        </Body>
       )}
     </Screen>
   );
