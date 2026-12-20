@@ -1,12 +1,12 @@
 // 90s look (Memphis shapes, thick outlines, flat offset shadows),
-// toned down for long sessions: softer whites and muted shadows.
+// toned down for long sessions: off-white background, muted shadows.
 export const colors = {
-  bg: '#17133A',
+  bg: '#F4EFE6',
   ink: '#120E2A',
-  text: '#E7E3F5',
-  textMuted: '#A49DC9',
-  card: '#E9E5F4',
-  cardSoft: '#D9D2EE',
+  text: '#1E1A3A',
+  textMuted: '#5C5674',
+  card: '#FFFDF8',
+  cardSoft: '#ECE6DA',
   inkMuted: '#4A4A55',
   pink: '#E0196F',
   cyan: '#3EE6E0',
@@ -14,6 +14,8 @@ export const colors = {
   yellow: '#FFD23F',
   orange: '#F29E4C',
   lime: '#8BE36B',
+  /** Light text on pink and other dark fills. */
+  onAccent: '#FFFDF8',
   /** Offset shadow behind cards and buttons. */
   shadow: '#2B5F6B',
 } as const;
@@ -22,7 +24,7 @@ export const colors = {
 export const avatarColors: { bg: string; text: string }[] = [
   { bg: colors.cyan, text: colors.ink },
   { bg: colors.yellow, text: colors.ink },
-  { bg: colors.pink, text: colors.text },
+  { bg: colors.pink, text: colors.onAccent },
   { bg: colors.lilac, text: colors.ink },
   { bg: colors.orange, text: colors.ink },
   { bg: colors.lime, text: colors.ink },

@@ -106,7 +106,7 @@ export function Button({ label, variant = 'primary', style, disabled, ...rest }:
           pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
         ]}
         {...rest}>
-        <Text style={[styles.buttonText, { color: primary ? colors.text : colors.ink }]}>{label}</Text>
+        <Text style={[styles.buttonText, { color: primary ? colors.onAccent : colors.ink }]}>{label}</Text>
       </Pressable>
     </Shadowed>
   );
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: 'rgba(18, 14, 42, 0.85)',
+    backgroundColor: 'rgba(18, 14, 42, 0.6)',
   },
   sheet: {
     backgroundColor: colors.card,
