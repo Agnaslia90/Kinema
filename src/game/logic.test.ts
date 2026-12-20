@@ -165,7 +165,7 @@ test('awards: streak, fastest guess and most passes', () => {
 });
 
 test('decks: well-formed bilingual cards with unique ids', async () => {
-  const { classics } = await import('../data/classics.ts');
+  const { classics, genres } = await import('../data/classics.ts');
   const { spanish } = await import('../data/spanish.ts');
   assert.ok(classics.length >= 100, `only ${classics.length} classics`);
   assert.ok(spanish.length >= 50, `only ${spanish.length} Spanish films`);
@@ -178,6 +178,7 @@ test('decks: well-formed bilingual cards with unique ids', async () => {
   for (const c of all) {
     assert.ok(c.year >= 1900 && c.year <= 2026, `${c.id}: year`);
     assert.ok(['easy', 'medium', 'hard'].includes(c.difficulty), `${c.id}: difficulty`);
+    assert.ok((genres as readonly string[]).includes(c.genre), `${c.id}: genre`);
     for (const lang of ['es', 'en'] as const) {
       assert.ok(c.title[lang].trim(), `${c.id}: ${lang} title`);
       const words = c.forbidden[lang].map((w) => w.trim().toLowerCase());

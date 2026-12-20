@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Poster } from '@/components/poster';
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, Card, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/decks';
@@ -194,11 +195,11 @@ export default function PlayScreen() {
             </View>
             <Text style={styles.meta}>{cardMeta}</Text>
           </View>
-          <View style={{ gap: 6 }}>
-            <Text style={styles.movie} adjustsFontSizeToFit numberOfLines={3}>
+          <View style={styles.titleRow}>
+            <Poster card={card} width={104} />
+            <Text style={styles.movie} adjustsFontSizeToFit numberOfLines={4}>
               {card.title[lang]}
             </Text>
-            <Text style={styles.year}>{card.year}</Text>
           </View>
           {mode === 'describe' ? (
             <>
@@ -314,11 +315,12 @@ const styles = StyleSheet.create({
   tag: { backgroundColor: colors.lilacSoft, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 },
   tagText: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 16, color: colors.ink },
   meta: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted, flexShrink: 1, textAlign: 'right' },
-  year: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   movie: {
+    flex: 1,
     fontFamily: fonts.display,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 24,
+    lineHeight: 30,
     color: colors.ink,
   },
   noWords: { alignItems: 'center', gap: 6, paddingVertical: 12 },
