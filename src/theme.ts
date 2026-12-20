@@ -17,7 +17,7 @@ export const colors = {
   /** Light text on pink and other dark fills. */
   onAccent: '#FFFDF8',
   /** Offset shadow behind cards and buttons. */
-  shadow: '#2B5F6B',
+  shadow: '#DDD5C4',
 } as const;
 
 /** Avatar colours, each with a text colour that reads well on it. */

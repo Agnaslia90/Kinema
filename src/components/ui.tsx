@@ -14,23 +14,19 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { avatarTextColor, border, colors, fonts, radius } from '@/theme';
-import { Decor } from './decor';
 import { NavBar, type NavTab } from './navbar';
 
-/** Full-screen page: dark background, 90s shapes behind, safe-area padding. */
+/** Full-screen page with safe-area padding. */
 export function Screen({
   children,
-  decor = 'a',
   nav,
 }: {
   children: ReactNode;
-  decor?: 'a' | 'b';
   /** Shows the bottom bar; `null` shows it with no tab highlighted. */
   nav?: NavTab | null;
 }) {
   return (
     <View style={styles.screen}>
-      <Decor variant={decor} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         {children}
         {nav !== undefined && <NavBar active={nav} />}
