@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Button, Card, Screen, Title } from '@/components/ui';
+import { Avatar, Button, Card, Screen, ScreenHeader } from '@/components/ui';
 import { cardsById } from '@/data/classics';
 import { ranking, turnEvents } from '@/game/logic';
 import { useT } from '@/i18n';
@@ -25,7 +25,7 @@ export default function TurnEndScreen() {
 
   return (
     <Screen nav={null}>
-      <Title style={{ textAlign: 'center', fontSize: 34, marginTop: 8 }}>{t('end.timeUp')}</Title>
+      <ScreenHeader title={t('end.timeUp')} center />
       <View style={styles.who}>
         <Avatar name={describer.name} color={describer.color} size={48} />
         <Text style={styles.summary}>{t('end.summary', { name: describer.name, count: guessed.length })}</Text>
@@ -66,9 +66,9 @@ export default function TurnEndScreen() {
 }
 
 const styles = StyleSheet.create({
-  who: { alignItems: 'center', gap: 10, marginVertical: 18 },
+  who: { alignItems: 'center', gap: 10, marginBottom: 18 },
   summary: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, textAlign: 'center' },
-  section: { fontFamily: fonts.display, fontSize: 18, color: colors.pink },
+  section: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: colors.pink },
   item: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   by: { fontFamily: fonts.body, fontSize: 14, color: colors.inkMuted },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

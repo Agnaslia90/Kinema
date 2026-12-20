@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   round: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingVertical: 24, paddingHorizontal: 20 },
-  itsTurn: { fontFamily: fonts.display, fontSize: 20, color: colors.pink },
+  itsTurn: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.pink },
   bigAvatar: { width: 126, height: 126 },
   bigAvatarShadow: {
     position: 'absolute',
@@ -105,10 +105,9 @@ const styles = StyleSheet.create({
   name: {
     fontFamily: fonts.display,
     fontSize: 38,
-    lineHeight: 44,
+    lineHeight: 48,
     color: colors.ink,
     maxWidth: '100%',
-    transform: [{ rotate: '-2deg' }],
   },
   hint: { textAlign: 'center', color: colors.inkMuted, maxWidth: 260 },
   speak: {

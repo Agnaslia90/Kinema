@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Body, Button, Screen, Shadowed, Title } from '@/components/ui';
+import { Avatar, Body, Button, Screen, ScreenHeader, Shadowed, Title } from '@/components/ui';
 import { awards, isInProgress, podium, ranking } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
@@ -58,10 +58,13 @@ export default function RankingScreen() {
 
   return (
     <Screen nav="ranking">
-      <Text style={styles.over}>{heading}</Text>
-      <Title style={{ textAlign: 'center', fontSize: 24 }}>{live ? t('rank.liveTitle') : t('rank.title')}</Title>
+      <ScreenHeader
+        title={live ? t('rank.liveTitle') : t('rank.title')}
+        top={<Text style={styles.over}>{heading}</Text>}
+        center
+      />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingVertical: 16 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingBottom: 16 }}>
         <View style={styles.podium}>
           {top.map((col, i) =>
             col ? (
@@ -122,7 +125,7 @@ export default function RankingScreen() {
 
 const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: 'center', gap: 10, paddingHorizontal: 12 },
-  over: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1.4, color: colors.text, textAlign: 'center', marginTop: 4 },
+  over: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1.4, color: colors.text },
   podium: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   podiumCol: { flex: 1, alignItems: 'center', gap: 4 },
   podiumName: { fontFamily: fonts.bold, fontSize: 15, color: colors.text, maxWidth: '100%' },
@@ -137,7 +140,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 10,
   },
-  barText: { fontFamily: fonts.display, fontSize: 28 },
+  barText: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36 },
   restRow: {
     flexDirection: 'row',
     alignItems: 'center',

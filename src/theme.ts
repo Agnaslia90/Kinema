@@ -35,7 +35,7 @@ export function avatarTextColor(bg: string): string {
 }
 
 export const fonts = {
-  display: 'PermanentMarker_400Regular',
+  display: 'BricolageGrotesque_800ExtraBold',
   body: 'DMSans_400Regular',
   medium: 'DMSans_500Medium',
   bold: 'DMSans_700Bold',

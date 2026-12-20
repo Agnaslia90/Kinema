@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import { Body, Button, Screen, Shadowed, Title } from '@/components/ui';
+import { Body, Button, Screen, ScreenHeader, Shadowed } from '@/components/ui';
 import { decks } from '@/data/classics';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
@@ -27,7 +27,7 @@ export default function DeckScreen() {
 
   return (
     <Screen nav="decks">
-      <Title style={{ marginBottom: 16 }}>{t('deck.title')}</Title>
+      <ScreenHeader title={t('deck.title')} />
       <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 12 }} style={{ flex: 1 }}>
         {decks.map((d) => {
           const selected = d.id === deckId;
