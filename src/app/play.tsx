@@ -1,8 +1,9 @@
+import { useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Poster, posterUrl } from '@/components/poster';
@@ -13,10 +14,11 @@ import { autoGuesserId, currentDescriberId, guesserIds, teamOf, turnEvents, type
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
 const RING = 2 * Math.PI * 26;
+const TIME_UP_MS = 1600;
 
 /** What the card shows instead of the forbidden words, for modes without them. */
 const NO_WORDS: Record<Exclude<GameMode, 'describe'>, { title: StringKey; rule: StringKey; icon: string }> = {
@@ -56,12 +58,19 @@ export default function PlayScreen() {
   const [left, setLeft] = useState(game?.settings.turnSeconds ?? 60);
   const [paused, setPaused] = useState(false);
   const ended = useRef(false);
+  const [timeUp, setTimeUp] = useState(false);
+  const player = useAudioPlayer(require('@/assets/sounds/time-up.wav'));
+  const beep = useRef(player);
+  useEffect(() => {
+    beep.current = player;
+  }, [player]);
   // Time already played before the current run, and when the current run began.
   const clock = useRef({ played: 0, runningSince: null as number | null, pausedAt: 0 });
 
   useEffect(() => {
     const total = useStore.getState().game?.settings.turnSeconds ?? 60;
     clock.current.runningSince = Date.now();
+    let timeUpTimer: ReturnType<typeof setTimeout> | undefined;
     const id = setInterval(() => {
       const { played, runningSince } = clock.current;
       const elapsed = played + (runningSince === null ? 0 : Date.now() - runningSince);
@@ -71,11 +80,20 @@ export default function PlayScreen() {
         ended.current = true;
         clearInterval(id);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        useStore.getState().finishTurn();
-        router.replace('/turn-end');
+        beep.current.seekTo(0);
+        beep.current.play();
+        // Shows "Time's up!" for a moment before the turn summary.
+        setTimeUp(true);
+        timeUpTimer = setTimeout(() => {
+          useStore.getState().finishTurn();
+          router.replace('/turn-end');
+        }, TIME_UP_MS);
       }
     }, 250);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      clearTimeout(timeUpTimer);
+    };
   }, []);
 
   const pause = () => {
@@ -301,11 +319,38 @@ export default function PlayScreen() {
         <Button label={t('play.end')} variant="secondary" onPress={endNow} />
         <Button label={t('play.leave')} variant="secondary" onPress={leave} />
       </Sheet>
+      <Modal visible={timeUp} transparent animationType="none" statusBarTranslucent>
+        <View style={styles.timeUpBackdrop} accessibilityLiveRegion="assertive">
+          <View style={styles.timeUpCard}>
+            <Svg width={44} height={44} viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2M10 2h4M18.5 5.5l1.5-1.5"
+                stroke={colors.ink}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+            <Text style={styles.timeUpText}>{t('end.timeUp')}</Text>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  timeUpBackdrop: { flex: 1, backgroundColor: 'rgba(18, 14, 42, 0.55)', alignItems: 'center', justifyContent: 'center' },
+  timeUpCard: {
+    backgroundColor: colors.yellow,
+    borderRadius: radius.lg,
+    paddingVertical: 28,
+    paddingHorizontal: 40,
+    alignItems: 'center',
+    gap: 10,
+    transform: [{ rotate: '-3deg' }],
+  },
+  timeUpText: { fontFamily: fonts.display, fontSize: 38, lineHeight: 46, color: colors.ink },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   describer: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   tally: { fontSize: 12, color: colors.onBandMuted },
