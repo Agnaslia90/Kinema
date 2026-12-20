@@ -203,8 +203,6 @@ export default function PlayScreen() {
                     <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
                       <Text
                         numberOfLines={2}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.7}
                         style={[
                           styles.wordText,
                           { fontSize: wordFontSize(w) },
@@ -334,7 +332,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
+    // Fills the cell so both chips in a row match; minHeight keeps it from collapsing.
     flex: 1,
+    minHeight: 44,
   },
   wordText: { fontFamily: fonts.bold, color: colors.ink, textAlign: 'center' },
   rule: {
