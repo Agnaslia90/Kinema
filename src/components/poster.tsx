@@ -1,8 +1,12 @@
+import { Image } from 'expo-image';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polygon } from 'react-native-svg';
 
 import type { Card, Genre } from '@/data/classics';
+import { posterPaths } from '@/data/posters';
 import { useT } from '@/i18n';
+import type { Lang } from '@/i18n/strings';
 import { colors, fonts } from '@/theme';
 
 type Look = { bg: string; accent: string; icon: string; foot?: string };
@@ -63,9 +67,22 @@ function Pattern({ kind, color }: { kind: number; color: string }) {
   );
 }
 
-/** An illustrated stand-in for a film poster: genre colours, a retro pattern and the year. */
+/** The film's TMDB poster in the player's language, if there is one. */
+export function posterUrl(cardId: string, lang: Lang): string | undefined {
+  const paths = posterPaths[cardId];
+  const path = paths?.[lang] ?? paths?.es ?? paths?.en;
+  return path && `https://image.tmdb.org/t/p/w342${path}`;
+}
+
+/**
+ * The film's real poster from TMDB. Underneath, and whenever the image
+ * can't load (offline, say), an illustrated stand-in: genre colours,
+ * a retro pattern and the year.
+ */
 export function Poster({ card, width = 84 }: { card: Card; width?: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const url = posterUrl(card.id, lang);
+  const [failed, setFailed] = useState<string | null>(null);
   const look = LOOKS[card.genre];
   const height = width * 1.5;
   const s = width / 84;
@@ -89,6 +106,16 @@ export function Poster({ card, width = 84 }: { card: Card; width?: number }) {
         </Text>
         <Text style={[styles.year, { fontSize: 17 * s, lineHeight: 21 * s }]}>{card.year}</Text>
       </View>
+      {url && failed !== url && (
+        // A new Image per film, so the last poster never shows on the next card.
+        <Image
+          key={url}
+          source={url}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          onError={() => setFailed(url)}
+        />
+      )}
     </View>
   );
 }

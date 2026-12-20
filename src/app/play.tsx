@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Poster } from '@/components/poster';
+import { Poster, posterUrl } from '@/components/poster';
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, Card, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/decks';
@@ -86,6 +87,13 @@ export default function PlayScreen() {
   };
   // Android back opens the pause menu instead of leaving the game.
   useHardwareBack(pause);
+
+  // Loads the next posters ahead, so they don't pop in after the card.
+  const upcoming = game?.deck.slice(0, 3).join(',') ?? '';
+  useEffect(() => {
+    const urls = upcoming.split(',').flatMap((id) => posterUrl(id, lang) ?? []);
+    if (urls.length) void Image.prefetch(urls).catch(() => {});
+  }, [upcoming, lang]);
 
   if (!game || !game.currentCardId) return <Redirect href="/" />;
 
