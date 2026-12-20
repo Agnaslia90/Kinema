@@ -11,29 +11,8 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { avatarTextColor, border, colors, fonts, radius } from '@/theme';
-import { NavBar, type NavTab } from './navbar';
-
-/** Full-screen page with safe-area padding. */
-export function Screen({
-  children,
-  nav,
-}: {
-  children: ReactNode;
-  /** Shows the bottom bar; `null` shows it with no tab highlighted. */
-  nav?: NavTab | null;
-}) {
-  return (
-    <View style={styles.screen}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        {children}
-        {nav !== undefined && <NavBar active={nav} />}
-      </SafeAreaView>
-    </View>
-  );
-}
 
 /** A centred card over a dimmed screen. */
 export function Sheet({
@@ -207,8 +186,6 @@ export function Chip({ label, color = colors.yellow }: { label: string; color?: 
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden' },
-  safe: { flex: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
   button: {
     minHeight: 50,
     borderWidth: border,

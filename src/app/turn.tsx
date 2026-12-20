@@ -1,7 +1,8 @@
 import { Redirect, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Body, Button, Card, Chip, Screen } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Body, Button, Card, Chip } from '@/components/ui';
 import { currentDescriberId, currentRound, upcomingDescriberIds, type GameMode } from '@/game/logic';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';

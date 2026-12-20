@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Card, Screen, Shadowed, Sheet, Title } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Body, Button, Card, Shadowed, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
 import { autoGuesserId, currentDescriberId, turnEvents, type GameMode } from '@/game/logic';
 import { useT, type StringKey } from '@/i18n';

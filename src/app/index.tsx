@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { Avatar, Body, Button, Screen, ScreenHeader, Shadowed } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { useT, type Lang } from '@/i18n';
 import { useStore } from '@/store';

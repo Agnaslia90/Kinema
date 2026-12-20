@@ -1,7 +1,8 @@
 import { Redirect, router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, Button, Card, Screen, ScreenHeader } from '@/components/ui';
+import { Screen } from '@/components/screen';
+import { Avatar, Button, Card, ScreenHeader } from '@/components/ui';
 import { cardsById } from '@/data/classics';
 import { ranking, turnEvents } from '@/game/logic';
 import { useT } from '@/i18n';
