@@ -40,7 +40,7 @@ export function NavBar({ active }: { active: NavTab | null }) {
 
   return (
     <>
-      <Shadowed offset={3} style={{ marginTop: 12 }}>
+      <Shadowed style={{ marginTop: 10 }}>
         <View style={styles.bar} accessibilityRole="tablist">
           {TABS.map((tab) => {
             const on = tab.key === active;
@@ -71,9 +71,9 @@ export function NavBar({ active }: { active: NavTab | null }) {
 }
 
 function TabIcon({ tab }: { tab: NavTab }) {
-  const stroke = { stroke: colors.ink, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const stroke = { stroke: colors.ink, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
-    <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
       {tab === 'home' && <Path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z" {...stroke} />}
       {tab === 'decks' && (
         <>
@@ -93,12 +93,12 @@ const styles = StyleSheet.create({
     padding: 4,
     backgroundColor: colors.card,
     borderWidth: border,
-    borderColor: colors.ink,
+    borderColor: colors.cardBorder,
     borderRadius: radius.md,
   },
-  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 9 },
-  tabOn: { backgroundColor: colors.yellow },
-  label: { fontFamily: fonts.bold, fontSize: 11, color: colors.ink },
-  sheetTitle: { color: colors.ink, fontSize: 22, textAlign: 'center' },
+  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 10 },
+  tabOn: { backgroundColor: colors.lilacSoft },
+  label: { fontFamily: fonts.bold, fontSize: 10, color: colors.ink },
+  sheetTitle: { color: colors.ink, fontSize: 20, lineHeight: 26, textAlign: 'center' },
   sheetBody: { color: colors.inkMuted, textAlign: 'center' },
 });
