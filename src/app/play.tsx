@@ -5,13 +5,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Screen } from '@/components/screen';
-import { Avatar, Body, Button, Card, Shadowed, Sheet, Title } from '@/components/ui';
+import { Avatar, Body, Button, Card, Sheet, Title } from '@/components/ui';
 import { cardsById, deckOfCard } from '@/data/classics';
 import { autoGuesserId, currentDescriberId, turnEvents, type GameMode } from '@/game/logic';
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT, type StringKey } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
 const RING = 2 * Math.PI * 26;
@@ -33,9 +33,9 @@ const NO_WORDS: Record<Exclude<GameMode, 'describe'>, { title: StringKey; rule: 
 /** Long single words (e.g. "Supercalifragilístico") get a smaller size so they don't break mid-word. */
 function wordFontSize(word: string) {
   const longest = Math.max(...word.split(' ').map((part) => part.length));
-  if (longest > 17) return 12;
-  if (longest > 13) return 13.5;
-  return 15;
+  if (longest > 17) return 11;
+  if (longest > 13) return 12.5;
+  return 14;
 }
 
 export default function PlayScreen() {
@@ -131,15 +131,16 @@ export default function PlayScreen() {
   };
 
   return (
-    <Screen>
+    <Screen
+      header={
       <View style={styles.top}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-          <Avatar name={describer.name} color={describer.color} size={38} />
+          <Avatar name={describer.name} color={describer.color} size={34} />
           <View style={{ flex: 1 }}>
             <Text style={styles.describer} numberOfLines={1}>
               {t('play.describes', { name: describer.name })}
             </Text>
-            <Body style={{ fontSize: 13 }}>{t('play.tally', { correct: nCorrect, passed: nPassed })}</Body>
+            <Body style={styles.tally}>{t('play.tally', { correct: nCorrect, passed: nPassed })}</Body>
           </View>
         </View>
         <Pressable
@@ -148,24 +149,23 @@ export default function PlayScreen() {
           onPress={pause}
           hitSlop={6}
           style={styles.pauseButton}>
-          <Svg width={18} height={18} viewBox="0 0 24 24">
-            <Path d="M8 5v14M16 5v14" stroke={colors.ink} strokeWidth={3.2} strokeLinecap="round" />
+          <Svg width={14} height={14} viewBox="0 0 24 24">
+            <Path d="M8 5v14M16 5v14" stroke={colors.ink} strokeWidth={3.4} strokeLinecap="round" />
           </Svg>
         </Pressable>
-        <Shadowed offset={3} borderRadius={36}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${t('play.secondsLeft', { seconds: left })}. ${t('play.end')}`}
           onLongPress={endNow}
           style={styles.timer}>
-          <Svg width={66} height={66} viewBox="0 0 66 66" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-            <Circle cx={33} cy={33} r={26} stroke={colors.cardSoft} strokeWidth={7} fill="none" />
+          <Svg width={52} height={52} viewBox="0 0 52 52" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+            <Circle cx={26} cy={26} r={21} stroke={colors.cardSoft} strokeWidth={5} fill="none" />
             <Circle
-              cx={33}
-              cy={33}
-              r={26}
+              cx={26}
+              cy={26}
+              r={21}
               stroke={colors.pink}
-              strokeWidth={7}
+              strokeWidth={5}
               fill="none"
               strokeDasharray={`${RING}`}
               strokeDashoffset={RING * (1 - left / total)}
@@ -173,10 +173,9 @@ export default function PlayScreen() {
           </Svg>
           <Text style={styles.timerText}>{left}</Text>
         </Pressable>
-        </Shadowed>
       </View>
-
-      <Card style={{ flex: 1, marginVertical: 16 }}>
+      }>
+      <Card style={{ flex: 1, marginBottom: 12 }}>
         <View style={styles.cardBody}>
           <View style={styles.cardTop}>
             <View style={styles.tag}>
@@ -190,21 +189,12 @@ export default function PlayScreen() {
             </Text>
             <Text style={styles.year}>{card.year}</Text>
           </View>
-          <Svg width="100%" height={12} viewBox="0 0 300 12" preserveAspectRatio="none">
-            <Path
-              d={`M0 10${Array.from({ length: 15 }, () => ' l10 -8 l10 8').join('')}`}
-              stroke={colors.cyan}
-              strokeWidth={3}
-              fill="none"
-              strokeLinejoin="round"
-            />
-          </Svg>
           {mode === 'describe' ? (
             <>
               <Text style={styles.forbiddenLabel}>{t('play.forbidden')}</Text>
               <View style={styles.words}>
                 {card.forbidden[lang].map((w, i) => (
-                  <Shadowed key={w} offset={3} borderRadius={12} style={styles.wordCell}>
+                  <View key={w} style={styles.wordCell}>
                     <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
                       <Text
                         numberOfLines={2}
@@ -216,13 +206,13 @@ export default function PlayScreen() {
                         {w}
                       </Text>
                     </View>
-                  </Shadowed>
+                  </View>
                 ))}
               </View>
             </>
           ) : (
             <View style={styles.noWords}>
-              <Svg width={56} height={56} viewBox="0 0 24 24" fill="none">
+              <Svg width={44} height={44} viewBox="0 0 24 24" fill="none">
                 <Path
                   d={NO_WORDS[mode].icon}
                   stroke={colors.ink}
@@ -251,7 +241,7 @@ export default function PlayScreen() {
             accessibilityState={{ selected: guesserId === p.id }}
             onPress={() => setGuesserId(guesserId === p.id ? null : p.id)}
             hitSlop={4}>
-            <Avatar name={p.name} color={p.color} size={44} selected={guesserId === p.id} />
+            <Avatar name={p.name} color={p.color} size={40} selected={guesserId === p.id} />
           </Pressable>
         ))}
       </View>
@@ -271,7 +261,7 @@ export default function PlayScreen() {
               accessibilityLabel={p.name}
               onPress={() => score(p.id)}
               style={styles.sheetOption}>
-              <Avatar name={p.name} color={p.color} size={64} />
+              <Avatar name={p.name} color={p.color} size={56} />
               <Text style={styles.sheetName} numberOfLines={1}>
                 {p.name}
               </Text>
@@ -292,81 +282,61 @@ export default function PlayScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  describer: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  describer: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
+  tally: { fontSize: 12, color: colors.onBandMuted },
   timer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: colors.card,
-    borderWidth: border,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  timerText: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.ink, includeFontPadding: false },
-  cardBody: { flex: 1, paddingVertical: 24, paddingHorizontal: 22, gap: 16 },
+  timerText: { fontFamily: fonts.display, fontSize: 17, lineHeight: 22, color: colors.ink, includeFontPadding: false },
+  cardBody: { flex: 1, paddingVertical: 18, paddingHorizontal: 18, gap: 12 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  tag: {
-    backgroundColor: colors.lilac,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  tagText: { fontFamily: fonts.display, fontSize: 13, lineHeight: 18, color: colors.ink },
-  meta: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkMuted, flexShrink: 1, textAlign: 'right' },
-  year: { fontFamily: fonts.bold, fontSize: 18, color: colors.inkMuted },
+  tag: { backgroundColor: colors.lilacSoft, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 },
+  tagText: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 16, color: colors.ink },
+  meta: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted, flexShrink: 1, textAlign: 'right' },
+  year: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted },
   movie: {
     fontFamily: fonts.display,
-    fontSize: 30,
-    lineHeight: 38,
+    fontSize: 26,
+    lineHeight: 32,
     color: colors.ink,
   },
-  noWords: { alignItems: 'center', gap: 8, paddingVertical: 12 },
-  noWordsTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.ink },
-  forbiddenLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
-  words: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 9, columnGap: 9 },
+  noWords: { alignItems: 'center', gap: 6, paddingVertical: 12 },
+  noWordsTitle: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: colors.ink },
+  forbiddenLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.ink, marginTop: 4 },
+  words: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 8 },
   wordCell: { width: '48%', flexGrow: 1 },
   word: {
-    borderWidth: border,
-    borderColor: colors.ink,
     borderRadius: 12,
-    paddingVertical: 10,
+    paddingVertical: 9,
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     // Fills the cell so both chips in a row match; minHeight keeps it from collapsing.
     flex: 1,
-    minHeight: 44,
+    minHeight: 40,
   },
   wordText: { fontFamily: fonts.bold, color: colors.ink, textAlign: 'center' },
-  rule: {
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: colors.ink,
-    borderRadius: 12,
-    backgroundColor: colors.cardSoft,
-    padding: 10,
-  },
-  ruleText: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
-  whoLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.text, marginBottom: 10 },
-  guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 12, marginLeft: -7 },
-  actions: { flexDirection: 'row', gap: 14 },
+  rule: { borderRadius: 12, backgroundColor: colors.bg, padding: 10 },
+  ruleText: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
+  whoLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.text, marginBottom: 6 },
+  guessers: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, marginBottom: 10, marginLeft: -6 },
+  actions: { flexDirection: 'row', gap: 10 },
   pauseButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.card,
-    borderWidth: border,
-    borderColor: colors.ink,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 253, 248, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sheetTitle: { color: colors.ink, fontSize: 26, textAlign: 'center' },
-  sheetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
-  sheetOption: { width: 84, alignItems: 'center', gap: 6, paddingVertical: 4 },
-  sheetName: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink, maxWidth: '100%' },
+  sheetTitle: { color: colors.ink, fontSize: 20, lineHeight: 26, textAlign: 'center' },
+  sheetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 },
+  sheetOption: { width: 76, alignItems: 'center', gap: 6, paddingVertical: 4 },
+  sheetName: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink, maxWidth: '100%' },
 });
-

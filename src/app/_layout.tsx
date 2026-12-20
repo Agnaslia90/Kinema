@@ -32,7 +32,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
+          contentStyle: { backgroundColor: colors.lilac },
           animation: 'none',
         }}>
         <Stack.Screen name="index" />

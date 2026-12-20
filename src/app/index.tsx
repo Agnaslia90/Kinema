@@ -5,10 +5,9 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
-import { APP_NAME } from '@/config';
 import { useT, type Lang } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts, radius } from '@/theme';
+import { border, colors, fonts, radius, shadow } from '@/theme';
 
 export default function PlayersScreen() {
   const { t, lang } = useT();
@@ -25,18 +24,16 @@ export default function PlayersScreen() {
   };
 
   return (
-    <Screen nav="home">
-      <ScreenHeader
-        title={t('setup.title')}
-        subtitle={t('setup.subtitle')}
-        top={
-          <>
-        <Shadowed offset={3} borderRadius={radius.sm} style={{ transform: [{ rotate: '-3deg' }] }}>
-          <View style={styles.logo}>
-            <Text style={styles.logoText}>{APP_NAME}</Text>
-          </View>
-        </Shadowed>
-        <View style={styles.langSwitch} accessibilityRole="radiogroup" accessibilityLabel={t('setup.language')}>
+    <Screen
+      nav="home"
+      header={
+        <ScreenHeader
+          title={t('setup.title')}
+          subtitle={t('setup.subtitle')}
+          top={
+            <>
+              <View />
+              <View style={styles.langSwitch} accessibilityRole="radiogroup" accessibilityLabel={t('setup.language')}>
           {(['es', 'en'] as Lang[]).map((l) => (
             <Pressable
               key={l}
@@ -44,13 +41,14 @@ export default function PlayersScreen() {
               accessibilityState={{ selected: lang === l }}
               onPress={() => setLang(l)}
               style={[styles.langOption, lang === l && styles.langOptionOn]}>
-              <Text style={[styles.langText, lang === l && { color: colors.bg }]}>{l.toUpperCase()}</Text>
+              <Text style={styles.langText}>{l.toUpperCase()}</Text>
             </Pressable>
           ))}
-        </View>
-          </>
-        }
-      />
+              </View>
+            </>
+          }
+        />
+      }>
 
       <View style={styles.modeSwitch}>
         <View style={[styles.mode, styles.modeOn]}>
@@ -62,9 +60,9 @@ export default function PlayersScreen() {
         </View>
       </View>
 
-      <ScrollView style={styles.list} contentContainerStyle={{ gap: 10, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.list} contentContainerStyle={{ gap: 8, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
         {players.map((p) => (
-          <Shadowed key={p.id} offset={4}>
+          <Shadowed key={p.id}>
             <View style={styles.row}>
               <Pressable
                 accessibilityRole="button"
@@ -81,8 +79,8 @@ export default function PlayersScreen() {
                 accessibilityLabel={t('setup.remove', { name: p.name })}
                 onPress={() => removePlayer(p.id)}
                 style={styles.remove}>
-                <Svg width={20} height={20} viewBox="0 0 24 24">
-                  <Path d="M6 6l12 12M18 6L6 18" stroke={colors.ink} strokeWidth={2.5} strokeLinecap="round" />
+                <Svg width={16} height={16} viewBox="0 0 24 24">
+                  <Path d="M6 6l12 12M18 6L6 18" stroke={colors.textMuted} strokeWidth={2.4} strokeLinecap="round" />
                 </Svg>
               </Pressable>
             </View>
@@ -107,14 +105,14 @@ export default function PlayersScreen() {
             accessibilityLabel={t('setup.add')}
             onPress={submit}
             style={styles.addButton}>
-            <Svg width={22} height={22} viewBox="0 0 24 24">
-              <Path d="M12 5v14M5 12h14" stroke={colors.ink} strokeWidth={2.8} strokeLinecap="round" />
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path d="M12 5v14M5 12h14" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round" />
             </Svg>
           </Pressable>
         </View>
       </ScrollView>
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 8 }}>
         <Body style={styles.count}>
           {players.length < 2 ? t('setup.needTwo') : t('setup.count', { count: players.length })}
         </Body>
@@ -125,47 +123,35 @@ export default function PlayersScreen() {
 }
 
 const styles = StyleSheet.create({
-  logo: {
-    backgroundColor: colors.lilac,
-    borderWidth: border,
-    borderColor: colors.ink,
-    borderRadius: radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  logoText: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: colors.ink },
-  langSwitch: { flexDirection: 'row', borderWidth: 2, borderColor: colors.text, borderRadius: radius.pill, overflow: 'hidden' },
-  langOption: { minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
-  langOptionOn: { backgroundColor: colors.text },
-  langText: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
+  langSwitch: { flexDirection: 'row', backgroundColor: 'rgba(255, 253, 248, 0.3)', borderRadius: radius.pill, padding: 3 },
+  langOption: { minWidth: 40, minHeight: 30, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  langOptionOn: { backgroundColor: colors.card },
+  langText: { fontFamily: fonts.bold, fontSize: 12, color: colors.ink },
   modeSwitch: {
     flexDirection: 'row',
-    backgroundColor: colors.card,
-    borderWidth: border,
-    borderColor: colors.ink,
+    backgroundColor: colors.cardSoft,
     borderRadius: radius.md,
-    padding: 4,
-    marginTop: 16,
-    marginBottom: 16,
+    padding: 3,
+    marginBottom: 14,
   },
-  mode: { flex: 1, minHeight: 38, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  modeOn: { backgroundColor: colors.cyan },
-  modeText: { fontFamily: fonts.bold, fontSize: 14, color: colors.inkMuted },
-  soon: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted },
+  mode: { flex: 1, minHeight: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  modeOn: { backgroundColor: colors.card, boxShadow: shadow, borderWidth: border, borderColor: colors.cardBorder },
+  modeText: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkMuted },
+  soon: { fontFamily: fonts.medium, fontSize: 10, color: colors.inkMuted },
   list: { flex: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
     backgroundColor: colors.card,
     borderWidth: border,
-    borderColor: colors.ink,
+    borderColor: colors.cardBorder,
     borderRadius: radius.md,
     paddingVertical: 6,
-    paddingLeft: 10,
-    paddingRight: 4,
+    paddingLeft: 8,
+    paddingRight: 2,
   },
-  rowName: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  rowName: { flex: 1, fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   remove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   addRow: {
     flexDirection: 'row',
@@ -173,21 +159,19 @@ const styles = StyleSheet.create({
     gap: 8,
     borderWidth: border,
     borderStyle: 'dashed',
-    borderColor: colors.text,
+    borderColor: colors.lilac,
     borderRadius: radius.md,
-    padding: 6,
-    paddingLeft: 14,
+    padding: 5,
+    paddingLeft: 12,
   },
-  input: { flex: 1, minHeight: 40, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
+  input: { flex: 1, minHeight: 38, fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   addButton: {
-    width: 44,
-    height: 44,
+    width: 38,
+    height: 38,
     borderRadius: radius.sm,
     backgroundColor: colors.cyan,
-    borderWidth: border,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  count: { textAlign: 'center', fontSize: 13 },
+  count: { textAlign: 'center', fontSize: 12 },
 });

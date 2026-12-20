@@ -12,7 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { avatarTextColor, border, colors, fonts, radius } from '@/theme';
+import { avatarTextColor, border, colors, fonts, radius, shadow } from '@/theme';
 
 /** A centred card over a dimmed screen. */
 export function Sheet({
@@ -27,39 +27,23 @@ export function Sheet({
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Shadowed offset={6} borderRadius={radius.lg} style={{ alignSelf: 'stretch' }}>
-          <View style={styles.sheet}>{children}</View>
-        </Shadowed>
+        <View style={styles.sheet}>{children}</View>
       </View>
     </Modal>
   );
 }
 
-/** A box with the flat, offset 90s shadow (works the same on iOS, Android and web). */
+/** A box with the soft drop shadow used by cards and buttons. */
 export function Shadowed({
   children,
-  offset = 4,
-  shadowColor = colors.shadow,
   borderRadius = radius.md,
   style,
 }: {
   children: ReactNode;
-  offset?: number;
-  shadowColor?: string;
   borderRadius?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  return (
-    <View style={[{ paddingRight: offset, paddingBottom: offset }, style]}>
-      <View
-        style={[
-          StyleSheet.absoluteFill,
-          { top: offset, left: offset, backgroundColor: shadowColor, borderRadius },
-        ]}
-      />
-      {children}
-    </View>
-  );
+  return <View style={[{ borderRadius, boxShadow: shadow }, style]}>{children}</View>;
 }
 
 type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -78,7 +62,8 @@ export function Button({ label, variant = 'primary', style, disabled, ...rest }:
         style={({ pressed }) => [
           styles.button,
           { backgroundColor: primary ? colors.pink : colors.card },
-          pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] },
+          !primary && { borderColor: colors.cardBorder },
+          pressed && { opacity: 0.85 },
         ]}
         {...rest}>
         <Text style={[styles.buttonText, { color: primary ? colors.onAccent : colors.ink }]}>{label}</Text>
@@ -89,7 +74,7 @@ export function Button({ label, variant = 'primary', style, disabled, ...rest }:
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <Shadowed offset={6} borderRadius={radius.lg} style={style}>
+    <Shadowed borderRadius={radius.lg} style={style}>
       <View style={[styles.card, { flex: 1 }]}>{children}</View>
     </Shadowed>
   );
@@ -98,27 +83,17 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 export function Avatar({
   name,
   color,
-  size = 40,
+  size = 36,
   selected,
 }: {
   name: string;
   color: string;
   size?: number;
-  /** Pass a boolean to reserve room for the selection ring (ink, then light). */
+  /** Pass a boolean to reserve room for the selection ring. */
   selected?: boolean;
 }) {
   const face = (
-    <View
-      style={[
-        styles.avatar,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: color,
-          borderWidth: size >= 100 ? 4 : border,
-        },
-      ]}>
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
       <Text
         style={{
           fontFamily: fonts.display,
@@ -131,13 +106,13 @@ export function Avatar({
     </View>
   );
   if (selected === undefined) return face;
-  const ring = size + 14;
+  const ring = size + 12;
   return (
     <View
       style={[
         styles.ring,
         { width: ring, height: ring, borderRadius: ring / 2 },
-        selected && { borderColor: colors.text, backgroundColor: colors.ink },
+        selected && { borderColor: colors.ink },
       ]}>
       {face}
     </View>
@@ -149,7 +124,7 @@ export function Title({ style, ...props }: TextProps & { style?: StyleProp<TextS
 }
 
 /**
- * Top of a screen. The slot above the title has a fixed height,
+ * Title block for the lilac band. The slot above the title has a fixed height,
  * so titles sit at the same place on every screen.
  */
 export function ScreenHeader({
@@ -168,7 +143,7 @@ export function ScreenHeader({
     <View style={styles.header}>
       <View style={[styles.headerTop, center && { justifyContent: 'center' }]}>{top}</View>
       <Title style={align}>{title}</Title>
-      {subtitle ? <Body style={align}>{subtitle}</Body> : null}
+      {subtitle ? <Body style={[styles.subtitle, align]}>{subtitle}</Body> : null}
     </View>
   );
 }
@@ -177,7 +152,7 @@ export function Body({ style, ...props }: TextProps & { style?: StyleProp<TextSt
   return <Text style={[styles.body, style]} {...props} />;
 }
 
-export function Chip({ label, color = colors.yellow }: { label: string; color?: string }) {
+export function Chip({ label, color = colors.card }: { label: string; color?: string }) {
   return (
     <View style={[styles.chip, { backgroundColor: color }]}>
       <Text style={styles.chipText}>{label}</Text>
@@ -187,54 +162,30 @@ export function Chip({ label, color = colors.yellow }: { label: string; color?: 
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 50,
+    minHeight: 46,
     borderWidth: border,
-    borderColor: colors.ink,
+    borderColor: 'transparent',
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
-  buttonText: { fontFamily: fonts.bold, fontSize: 16 },
-  card: {
-    backgroundColor: colors.card,
-    borderWidth: border,
-    borderColor: colors.ink,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-  },
-  avatar: { alignItems: 'center', justifyContent: 'center', borderColor: colors.ink },
-  ring: { alignItems: 'center', justifyContent: 'center', borderWidth: border, borderColor: 'transparent' },
-  title: {
-    fontFamily: fonts.display,
-    fontSize: 26,
-    lineHeight: 34,
-    color: colors.text,
-  },
-  header: { gap: 2, marginBottom: 14 },
-  headerTop: { height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  body: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted },
-  chip: {
-    alignSelf: 'flex-start',
-    borderWidth: border,
-    borderColor: colors.ink,
-    borderRadius: radius.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  chipText: { fontFamily: fonts.bold, fontSize: 12, color: colors.ink },
+  buttonText: { fontFamily: fonts.bold, fontSize: 15 },
+  card: { backgroundColor: colors.card, borderWidth: border, borderColor: colors.cardBorder, borderRadius: radius.lg, overflow: 'hidden' },
+  avatar: { alignItems: 'center', justifyContent: 'center' },
+  ring: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
+  title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: colors.ink },
+  header: { gap: 2 },
+  headerTop: { height: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
+  subtitle: { color: colors.onBandMuted },
+  body: { fontFamily: fonts.body, fontSize: 13, color: colors.textMuted },
+  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  chipText: { fontFamily: fonts.bold, fontSize: 11, color: colors.ink },
   backdrop: {
     flex: 1,
     justifyContent: 'center',
-    padding: 20,
-    backgroundColor: 'rgba(18, 14, 42, 0.6)',
+    padding: 24,
+    backgroundColor: 'rgba(18, 14, 42, 0.55)',
   },
-  sheet: {
-    backgroundColor: colors.card,
-    borderWidth: border,
-    borderColor: colors.ink,
-    borderRadius: radius.lg,
-    padding: 18,
-    gap: 12,
-  },
+  sheet: { backgroundColor: colors.bg, borderRadius: radius.lg, padding: 18, gap: 10 },
 });

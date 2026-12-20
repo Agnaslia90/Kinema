@@ -1,5 +1,5 @@
-// 90s look (Memphis shapes, thick outlines, flat offset shadows),
-// toned down for long sessions: off-white background, muted shadows.
+// Bright 90s colours on a calm layout: a lilac band on top of each screen,
+// a cream sheet over it, and white cards with soft shadows.
 export const colors = {
   bg: '#F4EFE6',
   ink: '#120E2A',
@@ -16,8 +16,14 @@ export const colors = {
   lime: '#8BE36B',
   /** Light text on pink and other dark fills. */
   onAccent: '#FFFDF8',
-  /** Offset shadow behind cards and buttons. */
-  shadow: '#DDD5C4',
+  /** Pale lilac for selected tabs and tags. */
+  lilacSoft: '#EDE5FD',
+  /** Muted text on the lilac band. */
+  onBandMuted: '#2E2160',
+  /** Thin outline around cards, rows and options; `lilac` when selected. */
+  cardBorder: '#D9CDFA',
+  /** Hairlines and outlines of empty slots. */
+  line: '#DDD5C4',
 } as const;
 
 /** Avatar colours, each with a text colour that reads well on it. */
@@ -41,5 +47,8 @@ export const fonts = {
   bold: 'DMSans_700Bold',
 } as const;
 
-export const border = 2.5;
-export const radius = { sm: 10, md: 14, lg: 22, pill: 999 } as const;
+export const border = 1.5;
+
+/** Soft drop shadow for cards and buttons. */
+export const shadow = '0 2px 8px rgba(18, 14, 42, 0.08)';
+export const radius = { sm: 10, md: 14, lg: 20, sheet: 26, pill: 999 } as const;

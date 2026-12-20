@@ -27,15 +27,17 @@ export default function TurnEndScreen() {
   const next = () => router.replace(game.finished ? '/ranking' : '/turn');
 
   return (
-    <Screen nav={null}>
-      <ScreenHeader title={t('end.timeUp')} center />
-      <View style={styles.who}>
-        <Avatar name={describer.name} color={describer.color} size={48} />
-        <Text style={styles.summary}>{t('end.summary', { name: describer.name, count: guessed.length })}</Text>
-      </View>
-
-      <Card style={{ flex: 1, marginBottom: 16 }}>
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 8 }}>
+    <Screen
+      nav={null}
+      header={
+        <View style={styles.who}>
+          <ScreenHeader title={t('end.timeUp')} center />
+          <Avatar name={describer.name} color={describer.color} size={40} />
+          <Text style={styles.summary}>{t('end.summary', { name: describer.name, count: guessed.length })}</Text>
+        </View>
+      }>
+      <Card style={{ flex: 1, marginBottom: 14 }}>
+        <ScrollView contentContainerStyle={{ padding: 18, gap: 6 }}>
           <Text style={styles.section}>{t('end.guessed')}</Text>
           {guessed.length === 0 && <Text style={styles.item}>{t('end.none')}</Text>}
           {guessed.map((e, i) => (
@@ -55,7 +57,7 @@ export default function TurnEndScreen() {
           {ranking(game).map((row) => (
             <View key={row.player.id} style={styles.scoreRow}>
               <Text style={styles.scorePlace}>{row.place}</Text>
-              <Avatar name={row.player.name} color={row.player.color} size={28} />
+              <Avatar name={row.player.name} color={row.player.color} size={24} />
               <Text style={styles.scoreName} numberOfLines={1}>{row.player.name}</Text>
               <Text style={styles.scorePoints}>{t('rank.points', { points: row.points })}</Text>
             </View>
@@ -69,13 +71,13 @@ export default function TurnEndScreen() {
 }
 
 const styles = StyleSheet.create({
-  who: { alignItems: 'center', gap: 10, marginBottom: 18 },
-  summary: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, textAlign: 'center' },
-  section: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: colors.pink },
-  item: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
-  by: { fontFamily: fonts.body, fontSize: 14, color: colors.inkMuted },
-  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  scorePlace: { width: 18, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, color: colors.ink },
-  scoreName: { flex: 1, fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
-  scorePoints: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  who: { alignItems: 'center', gap: 8 },
+  summary: { fontFamily: fonts.bold, fontSize: 13, color: colors.onBandMuted, textAlign: 'center' },
+  section: { fontFamily: fonts.display, fontSize: 15, lineHeight: 20, color: colors.pink },
+  item: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  by: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  scorePlace: { width: 16, textAlign: 'center', fontFamily: fonts.display, fontSize: 13, color: colors.ink },
+  scoreName: { flex: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  scorePoints: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
 });

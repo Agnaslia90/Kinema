@@ -33,9 +33,8 @@ export default function DeckScreen() {
   };
 
   return (
-    <Screen nav="decks">
-      <ScreenHeader title={t('deck.title')} />
-      <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 12 }} style={{ flex: 1 }}>
+    <Screen nav="decks" header={<ScreenHeader title={t('deck.title')} subtitle={t('deck.subtitle')} />}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 12 }} style={{ flex: 1 }}>
         <Text style={[styles.label, { marginTop: 0 }]}>{t('mode.label')}</Text>
         <View style={styles.modes} accessibilityRole="radiogroup">
           {gameModes.map((mode) => {
@@ -59,7 +58,7 @@ export default function DeckScreen() {
         {decks.map((d) => {
           const selected = d.id === deckId;
           return (
-            <Shadowed key={d.id} offset={4} shadowColor={selected ? colors.cyan : 'transparent'}>
+            <Shadowed key={d.id} style={d.locked && { boxShadow: 'none' }}>
               <Pressable
                 accessibilityRole="radio"
                 accessibilityState={{ selected, disabled: d.locked }}
@@ -75,9 +74,9 @@ export default function DeckScreen() {
                 </View>
                 {d.locked && (
                   <View style={styles.lock}>
-                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                      <Rect x={5} y={11} width={14} height={10} rx={2} stroke={colors.ink} strokeWidth={2.4} />
-                      <Path d="M8 11V8a4 4 0 018 0v3" stroke={colors.ink} strokeWidth={2.4} strokeLinecap="round" />
+                    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+                      <Rect x={5} y={11} width={14} height={10} rx={2} stroke={colors.textMuted} strokeWidth={2.2} />
+                      <Path d="M8 11V8a4 4 0 018 0v3" stroke={colors.textMuted} strokeWidth={2.2} strokeLinecap="round" />
                     </Svg>
                   </View>
                 )}
@@ -87,7 +86,7 @@ export default function DeckScreen() {
         })}
 
         <Text style={styles.label}>{t('deck.rounds')}</Text>
-        <Body style={{ fontSize: 13, marginTop: -6 }}>{t('deck.roundsHint')}</Body>
+        <Body style={{ fontSize: 12, marginTop: -6 }}>{t('deck.roundsHint')}</Body>
         <Options values={ROUND_OPTIONS} value={settings.rounds} onChange={(rounds) => setSettings({ rounds })} />
 
         <Text style={styles.label}>{t('deck.seconds')}</Text>
@@ -97,7 +96,7 @@ export default function DeckScreen() {
           onChange={(turnSeconds) => setSettings({ turnSeconds })}
         />
       </ScrollView>
-      <Button label={t('deck.start')} onPress={start} disabled={players.length < 2} />
+      <Button label={t('deck.start')} onPress={start} disabled={players.length < 2} style={{ marginTop: 4 }} />
       {players.length < 2 && <Body style={styles.needTwo}>{t('setup.needTwo')}</Body>}
     </Screen>
   );
@@ -124,52 +123,53 @@ const styles = StyleSheet.create({
   deck: {
     backgroundColor: colors.card,
     borderWidth: border,
-    borderColor: colors.ink,
+    borderColor: colors.cardBorder,
     borderRadius: radius.md,
-    padding: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  deckOn: { backgroundColor: colors.yellow },
-  deckLocked: { backgroundColor: colors.cardSoft },
+  deckOn: { backgroundColor: colors.yellow, borderColor: colors.lilac },
+  deckLocked: { backgroundColor: colors.cardSoft, borderColor: colors.line },
   lock: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    backgroundColor: colors.lilac,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deckName: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
-  deckMeta: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
-  label: { fontFamily: fonts.bold, fontSize: 14, color: colors.text, marginTop: 10 },
-  options: { flexDirection: 'row', gap: 10 },
+  deckName: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
+  deckMeta: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted },
+  label: { fontFamily: fonts.bold, fontSize: 13, color: colors.text, marginTop: 8 },
+  options: { flexDirection: 'row', gap: 8 },
   option: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 40,
     borderRadius: radius.sm,
+    backgroundColor: colors.card,
     borderWidth: border,
-    borderColor: colors.text,
+    borderColor: colors.cardBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionOn: { backgroundColor: colors.cyan, borderColor: colors.ink },
-  optionText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
-  modes: { gap: 8 },
+  optionOn: { backgroundColor: colors.cyan, borderColor: colors.lilac },
+  optionText: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
+  modes: { gap: 6 },
   mode: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: radius.sm,
+    backgroundColor: colors.card,
     borderWidth: border,
-    borderColor: colors.text,
-    paddingHorizontal: 10,
+    borderColor: colors.cardBorder,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    gap: 2,
+    gap: 1,
     justifyContent: 'center',
   },
-  modeName: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
-  modeHint: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
-  needTwo: { textAlign: 'center', fontSize: 13, marginTop: 8 },
+  modeName: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
+  modeHint: { fontFamily: fonts.body, fontSize: 11, color: colors.textMuted },
+  needTwo: { textAlign: 'center', fontSize: 12, marginTop: 8 },
 });
