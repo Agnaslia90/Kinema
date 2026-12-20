@@ -6,10 +6,26 @@ export type Player = {
   color: string;
 };
 
+/**
+ * describe: talk, but not the forbidden words.
+ * mime: gestures only, no talking.
+ * oneWord: a single word per card.
+ */
+export type GameMode = 'describe' | 'mime' | 'oneWord';
+export const gameModes: GameMode[] = ['describe', 'mime', 'oneWord'];
+
 export type Settings = {
   rounds: number; // how many times each player describes
   turnSeconds: number;
+  mode: GameMode;
 };
+
+export const defaultSettings: Settings = { rounds: 3, turnSeconds: 60, mode: 'describe' };
+
+/** Fills in settings saved by older versions, which had no game mode. */
+export function withDefaults(settings: Partial<Settings> | undefined): Settings {
+  return { ...defaultSettings, ...settings };
+}
 
 export type TurnEvent = {
   turn: number;
