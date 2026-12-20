@@ -13,5 +13,3 @@ export function useT() {
   );
   return { t, lang };
 }
-
-export const speechLanguage: Record<Lang, string> = { es: 'es-ES', en: 'en-US' };
