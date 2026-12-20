@@ -14,6 +14,14 @@ import { border, colors, fonts } from '@/theme';
 const WORD_COLORS = [colors.cyan, colors.yellow, colors.pink, colors.lilac];
 const RING = 2 * Math.PI * 26;
 
+/** Long single words (e.g. "Supercalifragilístico") get a smaller size so they don't break mid-word. */
+function wordFontSize(word: string) {
+  const longest = Math.max(...word.split(' ').map((part) => part.length));
+  if (longest > 17) return 12;
+  if (longest > 13) return 13.5;
+  return 15;
+}
+
 export default function PlayScreen() {
   const { t, lang } = useT();
   const game = useStore((s) => s.game);
@@ -176,7 +184,17 @@ export default function PlayScreen() {
             {card.forbidden[lang].map((w, i) => (
               <Shadowed key={w} offset={3} borderRadius={12} style={styles.wordCell}>
                 <View style={[styles.word, { backgroundColor: WORD_COLORS[i] }]}>
-                  <Text style={[styles.wordText, WORD_COLORS[i] === colors.pink && { color: colors.onAccent }]}>{w}</Text>
+                  <Text
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    style={[
+                      styles.wordText,
+                      { fontSize: wordFontSize(w) },
+                      WORD_COLORS[i] === colors.pink && { color: colors.onAccent },
+                    ]}>
+                    {w}
+                  </Text>
                 </View>
               </Shadowed>
             ))}
@@ -279,9 +297,12 @@ const styles = StyleSheet.create({
     borderColor: colors.ink,
     borderRadius: 12,
     paddingVertical: 10,
+    paddingHorizontal: 8,
     alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
   },
-  wordText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  wordText: { fontFamily: fonts.bold, color: colors.ink, textAlign: 'center' },
   rule: {
     borderWidth: 2,
     borderStyle: 'dashed',
