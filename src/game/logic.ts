@@ -33,6 +33,56 @@ export function withDefaults(settings: Partial<Settings> | undefined): Settings 
   return { ...defaultSettings, ...settings };
 }
 
+/** Two teams of player ids. Each team needs at least two players so someone can guess. */
+export type Teams = [string[], string[]];
+export type TeamIndex = 0 | 1;
+
+/** Deals players into two teams at random; sizes differ by one at most. */
+export function assignTeams(playerIds: string[], rng: Rng = Math.random): Teams {
+  const teams: Teams = [[], []];
+  shuffle(playerIds, rng).forEach((id, i) => teams[i % 2].push(id));
+  return teams;
+}
+
+/** Keeps the teams in step with the player list: drops removed players, adds new ones to the smaller team. */
+export function syncTeams(teams: Teams, playerIds: string[]): Teams {
+  const next: Teams = [
+    teams[0].filter((id) => playerIds.includes(id)),
+    teams[1].filter((id) => playerIds.includes(id)),
+  ];
+  for (const id of playerIds) {
+    if (next[0].includes(id) || next[1].includes(id)) continue;
+    next[next[0].length <= next[1].length ? 0 : 1].push(id);
+  }
+  return next;
+}
+
+/** Moves a player to the other team. */
+export function switchTeam(teams: Teams, playerId: string): Teams {
+  const from: TeamIndex = teams[0].includes(playerId) ? 0 : 1;
+  const next: Teams = [teams[0].filter((id) => id !== playerId), teams[1].filter((id) => id !== playerId)];
+  next[from === 0 ? 1 : 0].push(playerId);
+  return next;
+}
+
+export function canStartGame(playerCount: number, teams: Teams | null): boolean {
+  if (playerCount < 2) return false;
+  return teams === null || (teams[0].length >= 2 && teams[1].length >= 2);
+}
+
+/**
+ * Teams take turns, and each team rotates its describer. A round lasts until
+ * everyone in the bigger team has described, so in the smaller team someone repeats.
+ */
+function teamOrder(teams: Teams, rng: Rng): string[] {
+  const [first, second] = rng() < 0.5 ? [teams[0], teams[1]] : [teams[1], teams[0]];
+  const a = shuffle(first, rng);
+  const b = shuffle(second, rng);
+  const order: string[] = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) order.push(a[i % a.length], b[i % b.length]);
+  return order;
+}
+
 export type TurnEvent = {
   turn: number;
   describerId: string;
@@ -44,7 +94,9 @@ export type TurnEvent = {
 
 export type GameState = {
   players: Player[];
-  order: string[]; // player ids, describing order
+  /** Null (or missing, in games saved before teams existed) for individual play. */
+  teams?: Teams | null;
+  order: string[]; // player ids, describing order; in team play a player can appear twice
   settings: Settings;
   deck: string[]; // card ids still to draw, in order
   turn: number; // 0-based, across all rounds
@@ -70,11 +122,13 @@ export function createGame(
   settings: Settings,
   cardIds: string[],
   rng: Rng = Math.random,
+  teams: Teams | null = null,
 ): GameState {
-  if (players.length < 2) throw new Error('At least 2 players are needed');
+  if (!canStartGame(players.length, teams)) throw new Error('Not enough players');
   return {
     players,
-    order: shuffle(players.map((p) => p.id), rng),
+    teams,
+    order: teams ? teamOrder(teams, rng) : shuffle(players.map((p) => p.id), rng),
     settings,
     deck: shuffle(cardIds, rng),
     turn: 0,
@@ -145,10 +199,18 @@ function answer(
   return { ...state, events: [...state.events, event], currentCardId: null };
 }
 
-/** Everyone who can guess this turn: all players except the describer. */
+/** The team a player is in, or null in individual play. */
+export function teamOf(state: GameState, playerId: string): TeamIndex | null {
+  if (!state.teams) return null;
+  return state.teams[0].includes(playerId) ? 0 : 1;
+}
+
+/** Everyone who can guess this turn: the describer's teammates, or all other players. */
 export function guesserIds(state: GameState): string[] {
   const describer = currentDescriberId(state);
-  return state.order.filter((id) => id !== describer);
+  const team = teamOf(state, describer);
+  const pool = team === null ? state.players.map((p) => p.id) : state.teams![team];
+  return pool.filter((id) => id !== describer);
 }
 
 /** With a single possible guesser there is nothing to ask: it is them. */
@@ -157,9 +219,10 @@ export function autoGuesserId(state: GameState): string | null {
   return ids.length === 1 ? ids[0] : null;
 }
 
-export function markCorrect(state: GameState, guesserId: string, now: number): GameState {
+/** In team play the point is the team's, so who guessed is not needed. */
+export function markCorrect(state: GameState, guesserId: string | null, now: number): GameState {
   if (guesserId === currentDescriberId(state)) return state;
-  return answer(state, 'correct', now, guesserId);
+  return answer(state, 'correct', now, guesserId ?? undefined);
 }
 
 export function markPass(state: GameState, now: number): GameState {
@@ -210,8 +273,24 @@ export function ranking(state: GameState): RankingRow[] {
 }
 
 /** Leading means first place with at least one point: nobody leads at 0-0. */
-export function isLeader(row: RankingRow): boolean {
+export function isLeader(row: { place: number; points: number }): boolean {
   return row.place === 1 && row.points > 0;
+}
+
+export type TeamRankingRow = { team: TeamIndex; playerIds: string[]; points: number; place: number };
+
+/** One point per correct card for the describer's team, sorted by points. */
+export function teamRanking(state: GameState): TeamRankingRow[] {
+  if (!state.teams) return [];
+  const points = [0, 0];
+  for (const e of state.events) {
+    if (e.result === 'correct') points[teamOf(state, e.describerId)!] += 1;
+  }
+  const rows: TeamRankingRow[] = ([0, 1] as TeamIndex[])
+    .map((team) => ({ team, playerIds: state.teams![team], points: points[team], place: 1 }))
+    .sort((a, b) => b.points - a.points);
+  if (rows[1].points < rows[0].points) rows[1].place = 2;
+  return rows;
 }
 
 export type Awards = {

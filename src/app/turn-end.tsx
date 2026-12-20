@@ -4,11 +4,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, ScreenHeader } from '@/components/ui';
 import { cardsById } from '@/data/classics';
-import { ranking, turnEvents } from '@/game/logic';
+import { ranking, teamOf, teamRanking, turnEvents } from '@/game/logic';
 import { useHardwareBack } from '@/hooks/use-hardware-back';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, teamColors } from '@/theme';
 
 export default function TurnEndScreen() {
   const { t, lang } = useT();
@@ -22,6 +22,7 @@ export default function TurnEndScreen() {
     ?? game.players.find((p) => p.id === game.order[lastTurn % game.order.length])!;
   const guessed = events.filter((e) => e.result === 'correct');
   const passed = events.filter((e) => e.result === 'pass');
+  const team = teamOf(game, describer.id);
   const nameOf = (id?: string) => game.players.find((p) => p.id === id)?.name ?? '';
 
   const next = () => router.replace(game.finished ? '/ranking' : '/turn');
@@ -32,8 +33,12 @@ export default function TurnEndScreen() {
       header={
         <View style={styles.who}>
           <ScreenHeader title={t('end.timeUp')} center />
-          <Avatar name={describer.name} color={describer.color} size={40} />
-          <Text style={styles.summary}>{t('end.summary', { name: describer.name, count: guessed.length })}</Text>
+          <Avatar name={describer.name} color={describer.color} size={40} outlined />
+          <Text style={styles.summary}>
+            {team === null
+              ? t('end.summary', { name: describer.name, count: guessed.length })
+              : t('end.teamSummary', { name: describer.name, count: guessed.length, team: t('team.name', { n: team + 1 }) })}
+          </Text>
         </View>
       }>
       <Card style={{ flex: 1, marginBottom: 14 }}>
@@ -43,7 +48,7 @@ export default function TurnEndScreen() {
           {guessed.map((e, i) => (
             <Text key={`${e.cardId}-${i}`} style={styles.item}>
               ✓ {cardsById[e.cardId].title[lang]}
-              <Text style={styles.by}>  ·  {nameOf(e.guesserId)}</Text>
+              {e.guesserId && <Text style={styles.by}>  ·  {nameOf(e.guesserId)}</Text>}
             </Text>
           ))}
           <Text style={[styles.section, { marginTop: 12 }]}>{t('end.passed')}</Text>
@@ -54,7 +59,18 @@ export default function TurnEndScreen() {
             </Text>
           ))}
           <Text style={[styles.section, { marginTop: 12 }]}>{t('end.scores')}</Text>
-          {ranking(game).map((row) => (
+          {teamRanking(game).map((row) => (
+            <View key={row.team} style={styles.scoreRow}>
+              <Text style={styles.scorePlace}>{row.place}</Text>
+              <View style={[styles.teamDot, { backgroundColor: teamColors[row.team] }]} />
+              <Text style={styles.scoreName} numberOfLines={1}>
+                {t('team.name', { n: row.team + 1 })}
+                <Text style={styles.by}>  ·  {row.playerIds.map(nameOf).join(', ')}</Text>
+              </Text>
+              <Text style={styles.scorePoints}>{t('rank.points', { points: row.points })}</Text>
+            </View>
+          ))}
+          {!game.teams && ranking(game).map((row) => (
             <View key={row.player.id} style={styles.scoreRow}>
               <Text style={styles.scorePlace}>{row.place}</Text>
               <Avatar name={row.player.name} color={row.player.color} size={24} />
@@ -79,5 +95,6 @@ const styles = StyleSheet.create({
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   scorePlace: { width: 16, textAlign: 'center', fontFamily: fonts.display, fontSize: 13, color: colors.ink },
   scoreName: { flex: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  teamDot: { width: 24, height: 24, borderRadius: 12 },
   scorePoints: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
 });

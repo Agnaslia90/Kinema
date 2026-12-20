@@ -5,9 +5,10 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, ScreenHeader, Shadowed } from '@/components/ui';
+import { canStartGame, type Player } from '@/game/logic';
 import { useT, type Lang } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts, radius, shadow } from '@/theme';
+import { border, colors, fonts, radius, shadow, teamColors } from '@/theme';
 
 export default function PlayersScreen() {
   const { t, lang } = useT();
@@ -16,7 +17,63 @@ export default function PlayersScreen() {
   const removePlayer = useStore((s) => s.removePlayer);
   const cycleColor = useStore((s) => s.cyclePlayerColor);
   const setLang = useStore((s) => s.setLang);
+  const playMode = useStore((s) => s.playMode);
+  const setPlayMode = useStore((s) => s.setPlayMode);
+  const teams = useStore((s) => s.teams);
+  const shuffleTeams = useStore((s) => s.shuffleTeams);
+  const switchPlayerTeam = useStore((s) => s.switchPlayerTeam);
   const [name, setName] = useState('');
+  const inTeams = playMode === 'teams';
+  const canStart = canStartGame(players.length, inTeams ? teams : null);
+  const status =
+    players.length < 2
+      ? t('setup.needTwo')
+      : !canStart
+        ? t('setup.needTeams')
+        : t(inTeams ? 'setup.teamsCount' : 'setup.count', { count: players.length });
+
+  const row = (p: Player, onSwitch?: () => void) => (
+    <Shadowed key={p.id}>
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('setup.changeColor', { name: p.name })}
+          onPress={() => cycleColor(p.id)}
+          hitSlop={6}>
+          <Avatar name={p.name} color={p.color} />
+        </Pressable>
+        <Text style={styles.rowName} numberOfLines={1}>
+          {p.name}
+        </Text>
+        {onSwitch && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('setup.switchTeam', { name: p.name })}
+            onPress={onSwitch}
+            style={styles.remove}>
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"
+                stroke={colors.ink}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </Pressable>
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('setup.remove', { name: p.name })}
+          onPress={() => removePlayer(p.id)}
+          style={styles.remove}>
+          <Svg width={16} height={16} viewBox="0 0 24 24">
+            <Path d="M6 6l12 12M18 6L6 18" stroke={colors.textMuted} strokeWidth={2.4} strokeLinecap="round" />
+          </Svg>
+        </Pressable>
+      </View>
+    </Shadowed>
+  );
 
   const submit = () => {
     addPlayer(name);
@@ -50,42 +107,47 @@ export default function PlayersScreen() {
         />
       }>
 
-      <View style={styles.modeSwitch}>
-        <View style={[styles.mode, styles.modeOn]}>
-          <Text style={[styles.modeText, { color: colors.ink }]}>{t('setup.individual')}</Text>
-        </View>
-        <View style={styles.mode} accessibilityState={{ disabled: true }}>
-          <Text style={styles.modeText}>{t('setup.teams')}</Text>
-          <Text style={styles.soon}>{t('setup.teamsSoon')}</Text>
-        </View>
+      <View style={styles.modeSwitch} accessibilityRole="radiogroup">
+        {(['solo', 'teams'] as const).map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: playMode === m }}
+            onPress={() => setPlayMode(m)}
+            style={[styles.mode, playMode === m && styles.modeOn]}>
+            <Text style={[styles.modeText, playMode === m && { color: colors.ink }]}>
+              {t(m === 'solo' ? 'setup.individual' : 'setup.teams')}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
       <ScrollView style={styles.list} contentContainerStyle={{ gap: 8, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
-        {players.map((p) => (
-          <Shadowed key={p.id}>
-            <View style={styles.row}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('setup.changeColor', { name: p.name })}
-                onPress={() => cycleColor(p.id)}
-                hitSlop={6}>
-                <Avatar name={p.name} color={p.color} />
-              </Pressable>
-              <Text style={styles.rowName} numberOfLines={1}>
-                {p.name}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('setup.remove', { name: p.name })}
-                onPress={() => removePlayer(p.id)}
-                style={styles.remove}>
-                <Svg width={16} height={16} viewBox="0 0 24 24">
-                  <Path d="M6 6l12 12M18 6L6 18" stroke={colors.textMuted} strokeWidth={2.4} strokeLinecap="round" />
-                </Svg>
+        {inTeams ? (
+          <>
+            {teams.map((ids, team) => (
+              <View key={team} style={{ gap: 8 }}>
+                <View style={styles.teamHead}>
+                  <View style={[styles.teamDot, { backgroundColor: teamColors[team] }]} />
+                  <Text style={styles.teamName}>{t('team.name', { n: team + 1 })}</Text>
+                  <Text style={styles.teamCount}>{ids.length}</Text>
+                </View>
+                {ids
+                  .map((id) => players.find((p) => p.id === id))
+                  .filter((p) => p !== undefined)
+                  .map((p) => row(p, () => switchPlayerTeam(p.id)))}
+              </View>
+            ))}
+            <View style={styles.teamTools}>
+              <Body style={{ flex: 1, fontSize: 12 }}>{t('setup.teamsHint')}</Body>
+              <Pressable accessibilityRole="button" onPress={shuffleTeams} style={styles.shuffle}>
+                <Text style={styles.shuffleText}>{t('setup.shuffleTeams')}</Text>
               </Pressable>
             </View>
-          </Shadowed>
-        ))}
+          </>
+        ) : (
+          players.map((p) => row(p))
+        )}
 
         <View style={styles.addRow}>
           <TextInput
@@ -113,10 +175,8 @@ export default function PlayersScreen() {
       </ScrollView>
 
       <View style={{ gap: 8 }}>
-        <Body style={styles.count}>
-          {players.length < 2 ? t('setup.needTwo') : t('setup.count', { count: players.length })}
-        </Body>
-        <Button label={t('setup.next')} disabled={players.length < 2} onPress={() => router.push('/deck')} />
+        <Body style={styles.count}>{status}</Body>
+        <Button label={t('setup.next')} disabled={!canStart} onPress={() => router.push('/deck')} />
       </View>
     </Screen>
   );
@@ -137,7 +197,21 @@ const styles = StyleSheet.create({
   mode: { flex: 1, minHeight: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   modeOn: { backgroundColor: colors.card, boxShadow: shadow, borderWidth: border, borderColor: colors.cardBorder },
   modeText: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkMuted },
-  soon: { fontFamily: fonts.medium, fontSize: 10, color: colors.inkMuted },
+  teamHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  teamDot: { width: 12, height: 12, borderRadius: 6 },
+  teamName: { flex: 1, fontFamily: fonts.bold, fontSize: 13, color: colors.text },
+  teamCount: { fontFamily: fonts.bold, fontSize: 12, color: colors.textMuted },
+  teamTools: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shuffle: {
+    borderRadius: radius.sm,
+    borderWidth: border,
+    borderColor: colors.cardBorder,
+    backgroundColor: colors.card,
+    paddingHorizontal: 12,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  shuffleText: { fontFamily: fonts.bold, fontSize: 12, color: colors.ink },
   list: { flex: 1 },
   row: {
     flexDirection: 'row',

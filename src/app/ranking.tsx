@@ -1,13 +1,14 @@
+import type { ReactNode } from 'react';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Screen } from '@/components/screen';
 import { Avatar, Body, Button, ScreenHeader, Shadowed, Title } from '@/components/ui';
-import { awards, isInProgress, isLeader, ranking } from '@/game/logic';
+import { awards, isInProgress, isLeader, ranking, teamRanking } from '@/game/logic';
 import { useT } from '@/i18n';
 import { useStore } from '@/store';
-import { border, colors, fonts, radius } from '@/theme';
+import { border, colors, fonts, radius, teamColors } from '@/theme';
 
 export default function RankingScreen() {
   const { t } = useT();
@@ -29,16 +30,38 @@ export default function RankingScreen() {
     );
   }
 
-  const rows = ranking(game);
+  const nameOf = (id: string) => game.players.find((p) => p.id === id)?.name ?? '';
+  // Teams and players are shown with the same row.
+  const rows: { key: string; place: number; points: number; name: string; detail?: string; avatar: ReactNode }[] =
+    game.teams
+      ? teamRanking(game).map((row) => ({
+          key: `team-${row.team}`,
+          place: row.place,
+          points: row.points,
+          name: t('team.name', { n: row.team + 1 }),
+          detail: row.playerIds.map(nameOf).join(', '),
+          avatar: (
+            <View style={[styles.teamBadge, { backgroundColor: teamColors[row.team] }]}>
+              <Text style={styles.teamBadgeText}>{row.team + 1}</Text>
+            </View>
+          ),
+        }))
+      : ranking(game).map((row) => ({
+          key: row.player.id,
+          place: row.place,
+          points: row.points,
+          name: row.player.name,
+          avatar: <Avatar name={row.player.name} color={row.player.color} size={34} />,
+        }));
   const leaders = rows.filter(isLeader);
   const banner =
     leaders.length > 1
       ? t('rank.tie')
       : leaders.length === 1
-        ? t(live ? 'rank.leading' : 'rank.won', { name: leaders[0].player.name })
+        ? t(live ? 'rank.leading' : 'rank.won', { name: leaders[0].name })
         : null;
-  const a = live ? {} : awards(game);
-  const nameOf = (id: string) => game.players.find((p) => p.id === id)?.name ?? '';
+  // Awards are about single players, so team games have none.
+  const a = live || game.teams ? {} : awards(game);
 
   const awardCards = [
     a.streak && { title: t('rank.streak'), who: nameOf(a.streak.playerId), detail: t('rank.streakDetail', { count: a.streak.count }), color: colors.cyan },
@@ -62,7 +85,7 @@ export default function RankingScreen() {
       header={
         <ScreenHeader
           title={live ? t('rank.liveTitle') : t('rank.title')}
-          subtitle={t('rank.subtitle')}
+          subtitle={t(game.teams ? 'rank.teamSubtitle' : 'rank.subtitle')}
           top={
             <View style={styles.overPill}>
               <Text style={styles.over}>{heading}</Text>
@@ -83,17 +106,20 @@ export default function RankingScreen() {
           {rows.map((row) => {
             const leader = isLeader(row);
             return (
-              <Shadowed key={row.player.id}>
+              <Shadowed key={row.key}>
                 <View style={styles.row}>
                   <View style={styles.place}>
                     <Text style={styles.placeText}>{row.place}</Text>
                   </View>
-                  <Avatar name={row.player.name} color={row.player.color} size={34} />
+                  {row.avatar}
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name} numberOfLines={1}>
-                      {row.player.name}
+                      {row.name}
                     </Text>
-                    <Text style={styles.points}>{t('rank.points', { points: row.points })}</Text>
+                    <Text style={styles.points} numberOfLines={1}>
+                      {t('rank.points', { points: row.points })}
+                      {row.detail && ` · ${row.detail}`}
+                    </Text>
                   </View>
                   {leader && (
                     <View style={styles.crown}>
@@ -186,6 +212,8 @@ const styles = StyleSheet.create({
   placeText: { fontFamily: fonts.bold, fontSize: 11, color: colors.textMuted },
   name: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   points: { fontFamily: fonts.medium, fontSize: 12, color: colors.textMuted },
+  teamBadge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  teamBadgeText: { fontFamily: fonts.display, fontSize: 15, lineHeight: 20, color: colors.ink },
   crown: {
     width: 28,
     height: 28,
