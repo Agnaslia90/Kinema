@@ -13,6 +13,7 @@ const MODE_CHIP: Record<GameMode, StringKey> = {
   describe: 'turn.mode',
   mime: 'turn.modeMime',
   oneWord: 'turn.modeOneWord',
+  hum: 'turn.modeHum',
 };
 
 export default function TurnScreen() {

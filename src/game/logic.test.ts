@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  playableCards,
   autoGuesserId,
   awards,
   createGame,
@@ -182,4 +183,10 @@ test('format fills names and picks singular or plural', async () => {
   assert.equal(format('{name}: {n} {n|punto|puntos}', { name: 'Ana', n: 1 }), 'Ana: 1 punto');
   assert.equal(format('{n} {n|punto|puntos}', { n: 3 }), '3 puntos');
   assert.equal(format('{n} {n|punto|puntos}', { n: 0 }), '0 puntos');
+});
+
+test('hum mode only plays cards with a well-known tune', () => {
+  const cards = [{ id: 'a', hum: true }, { id: 'b' }, { id: 'c', hum: true }];
+  assert.deepEqual(playableCards(cards, 'hum').map((c) => c.id), ['a', 'c']);
+  assert.equal(playableCards(cards, 'describe').length, 3);
 });

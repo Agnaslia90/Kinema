@@ -28,6 +28,11 @@ const NO_WORDS: Record<Exclude<GameMode, 'describe'>, { title: StringKey; rule: 
     rule: 'play.oneWordRule',
     icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM11 9l2-1v8',
   },
+  hum: {
+    title: 'play.humTitle',
+    rule: 'play.humRule',
+    icon: 'M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z',
+  },
 };
 
 /** Long single words (e.g. "Supercalifragilístico") get a smaller size so they don't break mid-word. */

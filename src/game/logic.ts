@@ -10,9 +10,15 @@ export type Player = {
  * describe: talk, but not the forbidden words.
  * mime: gestures only, no talking.
  * oneWord: a single word per card.
+ * hum: hum the soundtrack, no words. Only uses cards with a well-known tune.
  */
-export type GameMode = 'describe' | 'mime' | 'oneWord';
-export const gameModes: GameMode[] = ['describe', 'mime', 'oneWord'];
+export type GameMode = 'describe' | 'mime' | 'oneWord' | 'hum';
+export const gameModes: GameMode[] = ['describe', 'mime', 'oneWord', 'hum'];
+
+/** The cards of a deck that can be played in a mode. */
+export function playableCards<T extends { hum?: boolean }>(cards: T[], mode: GameMode): T[] {
+  return mode === 'hum' ? cards.filter((c) => c.hum) : cards;
+}
 
 export type Settings = {
   rounds: number; // how many times each player describes
