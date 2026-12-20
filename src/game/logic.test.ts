@@ -10,9 +10,9 @@ import {
   endTurn,
   guesserIds,
   isInProgress,
+  isLeader,
   markCorrect,
   markPass,
-  podium,
   ranking,
   resumeAfterPause,
   scores,
@@ -125,22 +125,14 @@ test('with two players the guesser is picked automatically', () => {
   assert.equal(autoGuesserId(endTurn(g)), 'a');
 });
 
-test('podium puts tied players on the same step', () => {
-  let g = drawCard(newGame(), 0, noShuffle);
-  g = markCorrect(g, 'b', 10); // a:1 b:1 c:0
-  const cols = podium(ranking(g));
-  assert.deepEqual(cols.map((c) => c && [c.row.player.id, c.step]), [
-    ['b', 1],
-    ['a', 1],
-    ['c', 3],
-  ]);
-});
-
-test('podium leaves the third column empty with two players', () => {
-  const g = createGame(players.slice(0, 2), { rounds: 1, turnSeconds: 60 }, ['c1'], noShuffle);
-  const cols = podium(ranking(g));
-  assert.equal(cols.length, 3);
-  assert.equal(cols[2], undefined);
+test('the leader has first place and points; nobody leads at 0-0', () => {
+  let g = newGame();
+  assert.deepEqual(ranking(g).map(isLeader), [false, false, false]);
+  g = markCorrect(drawCard(g, 0, noShuffle), 'b', 10); // a:1 b:1 c:0
+  assert.deepEqual(
+    ranking(g).map((row) => [row.player.id, isLeader(row)]),
+    [['a', true], ['b', true], ['c', false]],
+  );
 });
 
 test('awards: streak, fastest guess and most passes', () => {
